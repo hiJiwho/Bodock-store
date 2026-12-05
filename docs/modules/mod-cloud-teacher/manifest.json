@@ -1,7 +1,7 @@
 {
   "id": "mod-cloud-teacher",
   "name": "교사용 클라우드 · OTP",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "teacher",
   "roles": [
@@ -23,7 +23,7 @@
     "sys.os"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-cloud-teacher-1.1.0.bodock",
-  "sha256": "d2d1d0a33c66545d791349933c94e74c3b48668170144fdc21d72700bf4889e0",
-  "size": 3383
+  "downloadUrl": "https://bdo.web.app/modules/mod-cloud-teacher-1.2.0.bodock",
+  "sha256": "80c5c50d0890c77d06e22abc955d7223574154f6f74e7afbc086f23adbf37439",
+  "size": 2257
 }

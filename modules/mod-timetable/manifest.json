@@ -1,7 +1,7 @@
 {
   "id": "mod-timetable",
   "name": "교실 시간표",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "classroom",
   "roles": [
@@ -22,7 +22,7 @@
     "sys.ipc"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-timetable-1.1.0.bodock",
-  "sha256": "35e42329f9fcd24e114639487bdbd37038700f3fb7a16b4e8331bb4327128521",
-  "size": 2711
+  "downloadUrl": "https://bdo.web.app/modules/mod-timetable-1.2.0.bodock",
+  "sha256": "b196ad2f22d6475c607a758007097e410fd5f5c7e80fce088816276ff8a0d6f2",
+  "size": 1834
 }

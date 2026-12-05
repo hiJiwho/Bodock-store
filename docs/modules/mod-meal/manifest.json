@@ -1,7 +1,7 @@
 {
   "id": "mod-meal",
   "name": "급식 · 급식 알람",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "school",
   "roles": [
@@ -24,7 +24,7 @@
     "sys.ipc"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-meal-1.1.0.bodock",
-  "sha256": "772736d3d36cb3e46541024f9313d544840693f276035b201ec5443048695be5",
-  "size": 3451
+  "downloadUrl": "https://bdo.web.app/modules/mod-meal-1.2.0.bodock",
+  "sha256": "a668462b9c511ad1a097d1fe7b2bc5af143c9465d6aac1dc249fda5d620c901a",
+  "size": 2192
 }

@@ -1,7 +1,7 @@
 {
   "id": "mod-student",
   "name": "학생 포털",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "student",
   "roles": [
@@ -22,7 +22,7 @@
     "sys.ipc"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-student-1.1.0.bodock",
-  "sha256": "731daaa48da6e22eb29a8d94509b09ee18abb2f1fb5b3372f93c3af5833e82c1",
-  "size": 2923
+  "downloadUrl": "https://bdo.web.app/modules/mod-student-1.2.0.bodock",
+  "sha256": "a4c144a926dd53549684039ea3949be14b925ecb0bc5bec4786a99cfb5ef4902",
+  "size": 1808
 }

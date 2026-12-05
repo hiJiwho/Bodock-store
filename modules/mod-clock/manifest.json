@@ -1,7 +1,7 @@
 {
   "id": "mod-clock",
   "name": "시계 · 교시 타이머",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "classroom",
   "roles": [
@@ -24,7 +24,7 @@
     "sys.ipc"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-clock-1.1.0.bodock",
-  "sha256": "264ae72586d0f9d7ff0be09ad78e6f59b8dbf62904959b7f6ebc1fbef4d6930c",
-  "size": 3067
+  "downloadUrl": "https://bdo.web.app/modules/mod-clock-1.2.0.bodock",
+  "sha256": "8806c75f7aea5490286d0f8c2f56fc1dc8d72dab2a160c6c800cb56b91d8b61a",
+  "size": 2021
 }

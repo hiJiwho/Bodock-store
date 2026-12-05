@@ -1,7 +1,7 @@
 {
   "id": "mod-assessment-teacher",
   "name": "수행평가 출제 · 알림장 발송",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "teacher",
   "roles": [
@@ -22,7 +22,7 @@
     "sys.ipc"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-assessment-teacher-1.1.0.bodock",
-  "sha256": "3eaebeec9d55df39b3751ee41470d5240af193bb650d803542ecd6f6c27ecb13",
-  "size": 3389
+  "downloadUrl": "https://bdo.web.app/modules/mod-assessment-teacher-1.2.0.bodock",
+  "sha256": "3c181c85a378f31efc5fbc5d4aab910f07774d7ce0f5b3befb13242c32c1eb50",
+  "size": 2157
 }

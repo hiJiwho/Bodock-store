@@ -1,7 +1,7 @@
 {
   "id": "mod-cloud",
   "name": "교실 클라우드 · QR/OTP",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "layer": "firstmod",
   "category": "classroom",
   "roles": [
@@ -23,7 +23,7 @@
     "sys.os"
   ],
   "required": true,
-  "downloadUrl": "https://bdo.web.app/modules/mod-cloud-1.1.0.bodock",
-  "sha256": "9518f98d61b4eb1dc0a94907e3364d808ab274be0655e8ec966339159c2586bf",
-  "size": 3646
+  "downloadUrl": "https://bdo.web.app/modules/mod-cloud-1.2.0.bodock",
+  "sha256": "d103fba3929a54d2b076c1de8652db6020e82bd45818189c5f4fc5e42f4aa2e1",
+  "size": 2546
 }
