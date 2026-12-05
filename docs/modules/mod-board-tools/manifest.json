@@ -24,7 +24,7 @@
     "sys.os"
   ],
   "required": true,
-  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-board-tools-1.1.0.bodock",
+  "downloadUrl": "https://bdo.web.app/modules/mod-board-tools-1.1.0.bodock",
   "sha256": "5e059d36769e9531eacf6ced2ef64082c1b38bea5cc6f6c7e3a0137bb58669ef",
   "size": 3021
 }

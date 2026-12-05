@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "platform": "Bo-dock Store",
-  "generatedAt": "2026-12-05T10:27:57.826Z",
+  "generatedAt": "2026-12-05T10:42:36.517Z",
   "storeUrl": "https://hijiwho.github.io/Bodock-store/",
   "portalUrl": "https://bodock.web.app",
   "sysmodRegistryUrl": "https://bdo.web.app/sysmod/registry.json",
@@ -45,7 +45,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-assessment-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-assessment-1.1.0.bodock",
       "sha256": "37993c43106df773e8f8e8dca0d58cee91cf6b42f764e8ba0ce34f8aabcdc9a9",
       "size": 2754
     },
@@ -73,7 +73,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-assessment-teacher-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-assessment-teacher-1.1.0.bodock",
       "sha256": "3eaebeec9d55df39b3751ee41470d5240af193bb650d803542ecd6f6c27ecb13",
       "size": 3389
     },
@@ -103,7 +103,7 @@
         "sys.os"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-board-tools-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-board-tools-1.1.0.bodock",
       "sha256": "5e059d36769e9531eacf6ced2ef64082c1b38bea5cc6f6c7e3a0137bb58669ef",
       "size": 3021
     },
@@ -133,7 +133,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-clock-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-clock-1.1.0.bodock",
       "sha256": "264ae72586d0f9d7ff0be09ad78e6f59b8dbf62904959b7f6ebc1fbef4d6930c",
       "size": 3067
     },
@@ -162,7 +162,7 @@
         "sys.os"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-cloud-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-cloud-1.1.0.bodock",
       "sha256": "9518f98d61b4eb1dc0a94907e3364d808ab274be0655e8ec966339159c2586bf",
       "size": 3646
     },
@@ -191,7 +191,7 @@
         "sys.os"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-cloud-teacher-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-cloud-teacher-1.1.0.bodock",
       "sha256": "d2d1d0a33c66545d791349933c94e74c3b48668170144fdc21d72700bf4889e0",
       "size": 3383
     },
@@ -221,7 +221,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-meal-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-meal-1.1.0.bodock",
       "sha256": "772736d3d36cb3e46541024f9313d544840693f276035b201ec5443048695be5",
       "size": 3451
     },
@@ -249,7 +249,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-student-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-student-1.1.0.bodock",
       "sha256": "731daaa48da6e22eb29a8d94509b09ee18abb2f1fb5b3372f93c3af5833e82c1",
       "size": 2923
     },
@@ -277,7 +277,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-teacher-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-teacher-1.1.0.bodock",
       "sha256": "51c1200ac8275a3c4d69edf13ea105ddebf8e3d1742e11b51db72fb8a59149a2",
       "size": 3202
     },
@@ -305,7 +305,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-timetable-1.1.0.bodock",
       "sha256": "35e42329f9fcd24e114639487bdbd37038700f3fb7a16b4e8331bb4327128521",
       "size": 2711
     },
@@ -333,7 +333,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable-student-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-timetable-student-1.1.0.bodock",
       "sha256": "0a00afd43176e1d02b60cbe35fceb5135dc713eb4c224ab4ad5eac64db77c6dc",
       "size": 2704
     },
@@ -361,7 +361,7 @@
         "sys.ipc"
       ],
       "required": true,
-      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable-teacher-1.1.0.bodock",
+      "downloadUrl": "https://bdo.web.app/modules/mod-timetable-teacher-1.1.0.bodock",
       "sha256": "d451817fa64b63acde3eb5c87d04aac6d14c7c6cf63115e862b58cb191d0a075",
       "size": 2835
     },
