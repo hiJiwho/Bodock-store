@@ -1,0 +1,28 @@
+{
+  "id": "mod-timetable-student",
+  "name": "우리 반 시간표",
+  "version": "1.1.0",
+  "layer": "firstmod",
+  "category": "student",
+  "roles": [
+    "student"
+  ],
+  "description": "학생용 우리 반 시간표, 다음 교시 이동교실 및 준비물 안내",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "view_week",
+  "accentColor": "#2CB67D",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable-student-1.1.0.bodock",
+  "sha256": "0a00afd43176e1d02b60cbe35fceb5135dc713eb4c224ab4ad5eac64db77c6dc",
+  "size": 2704
+}

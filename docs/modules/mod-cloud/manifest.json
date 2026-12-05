@@ -1,10 +1,13 @@
 {
   "id": "mod-cloud",
-  "name": "클라우드 · Canva 교안",
-  "version": "1.0.0",
+  "name": "교실 클라우드 · QR/OTP",
+  "version": "1.1.0",
   "layer": "firstmod",
   "category": "classroom",
-  "description": "Google Drive bst-save · bst-pen · USB 탐색기 및 Canva(.canva.bst) 교안 연동 통합 모듈",
+  "roles": [
+    "class"
+  ],
+  "description": "교실 전자칠판 전용 클라우드 — Web QR 1초 스캔 · 6자리 Stegano OTP로 교사 교안 바로 열기 및 PDF/TBP/PPT 오버레이",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -12,15 +15,15 @@
     "defaultSpanX": 2,
     "defaultSpanY": 2
   },
-  "icon": "cloud_queue",
-  "accentColor": "#3B82F6",
+  "icon": "qr_code_scanner",
+  "accentColor": "#00F5D4",
   "permissions": [
     "sys.fs",
-    "sys.ipc"
+    "sys.ipc",
+    "sys.os"
   ],
   "required": true,
-  "bundle": "mod-cloud-1.0.0.bodock",
-  "sha256": "fe050d898e1ac01616d36746c8681ff0951404f57e72762c6d4aef5b057e69d5",
-  "size": 1893,
-  "updatedAt": "2026-12-05T06:47:19.665Z"
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-cloud-1.1.0.bodock",
+  "sha256": "9518f98d61b4eb1dc0a94907e3364d808ab274be0655e8ec966339159c2586bf",
+  "size": 3646
 }

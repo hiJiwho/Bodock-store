@@ -1,10 +1,14 @@
 {
   "id": "mod-assessment",
   "name": "수행평가 · 알림장",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "layer": "firstmod",
   "category": "school",
-  "description": "수행평가 D-Day 캘린더, 학사일정 및 우리 반 알림장",
+  "roles": [
+    "student",
+    "class"
+  ],
+  "description": "학생·교실용 수행평가 D-Day 확인, 평가 범위 안내 및 우리 반 알림장",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -13,14 +17,13 @@
     "defaultSpanY": 2
   },
   "icon": "assignment",
-  "accentColor": "#EC4899",
+  "accentColor": "#EF4565",
   "permissions": [
     "sys.fs",
     "sys.ipc"
   ],
   "required": true,
-  "bundle": "mod-assessment-1.0.0.bodock",
-  "sha256": "4c572cb6d5e4afc084d65db444329e2fe3cc34439b8db0b6bfbb2f27c491116f",
-  "size": 1671,
-  "updatedAt": "2026-12-05T06:47:19.567Z"
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-assessment-1.1.0.bodock",
+  "sha256": "37993c43106df773e8f8e8dca0d58cee91cf6b42f764e8ba0ce34f8aabcdc9a9",
+  "size": 2754
 }

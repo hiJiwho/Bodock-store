@@ -1,0 +1,28 @@
+{
+  "id": "mod-assessment-teacher",
+  "name": "수행평가 출제 · 알림장 발송",
+  "version": "1.1.0",
+  "layer": "firstmod",
+  "category": "teacher",
+  "roles": [
+    "teacher"
+  ],
+  "description": "교사용 수행평가 출제·배점 관리 및 담당 학급 알림장 즉시 발송",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "edit_calendar",
+  "accentColor": "#7F5AF0",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-assessment-teacher-1.1.0.bodock",
+  "sha256": "3eaebeec9d55df39b3751ee41470d5240af193bb650d803542ecd6f6c27ecb13",
+  "size": 3389
+}

@@ -35,6 +35,14 @@ for (const entry of fs.readdirSync(MODULES_DIR, { withFileTypes: true }).sort((a
   if (manifest.layer === 'sysmod') continue; // System modules are never listed in the public store
 
   const item = { ...manifest };
+  // Explicitly preserve roles and url for both firstmod and secondmod modules
+  if (Array.isArray(manifest.roles)) {
+    item.roles = [...manifest.roles];
+  }
+  if (typeof manifest.url === 'string' && manifest.url.length > 0) {
+    item.url = manifest.url;
+  }
+
   if (manifest.bundle) {
     item.downloadUrl = `${BASE_URL}/${entry.name}/${manifest.bundle}`;
   } else if (manifest.layer === 'secondmod') {

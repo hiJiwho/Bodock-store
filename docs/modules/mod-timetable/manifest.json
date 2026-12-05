@@ -1,10 +1,13 @@
 {
   "id": "mod-timetable",
-  "name": "실시간 시간표",
-  "version": "1.0.0",
+  "name": "교실 시간표",
+  "version": "1.1.0",
   "layer": "firstmod",
   "category": "classroom",
-  "description": "컴시간 연동 실시간 학급·전용교실 시간표 위젯 및 주간 시간표",
+  "roles": [
+    "class"
+  ],
+  "description": "교실 전자칠판 실시간 학급 시간표 (현재 교시 · 다음 교시 · 전체 시간표)",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -13,14 +16,13 @@
     "defaultSpanY": 2
   },
   "icon": "calendar_view_week",
-  "accentColor": "#6366F1",
+  "accentColor": "#7F5AF0",
   "permissions": [
     "sys.fs",
     "sys.ipc"
   ],
   "required": true,
-  "bundle": "mod-timetable-1.0.0.bodock",
-  "sha256": "ac454fec0df70d7d4714c4ed29fafa0bc819b54d443777c6880e5c75b55d190b",
-  "size": 1894,
-  "updatedAt": "2026-12-05T06:47:19.798Z"
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable-1.1.0.bodock",
+  "sha256": "35e42329f9fcd24e114639487bdbd37038700f3fb7a16b4e8331bb4327128521",
+  "size": 2711
 }

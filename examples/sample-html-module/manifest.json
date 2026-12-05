@@ -3,6 +3,7 @@
   "name": "내 첫 HTML 모듈",
   "version": "1.0.0",
   "layer": "secondmod",
+  "roles": ["teacher", "student", "class"],
   "category": "tools",
   "description": "HTML 파일과 manifest.json을 함께 올려 자동 머지되는 세컨드파티 모듈 예시",
   "entry": "index.html",

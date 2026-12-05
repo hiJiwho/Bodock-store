@@ -1,0 +1,28 @@
+{
+  "id": "mod-timetable-teacher",
+  "name": "교사용 시간표",
+  "version": "1.1.0",
+  "layer": "firstmod",
+  "category": "teacher",
+  "roles": [
+    "teacher"
+  ],
+  "description": "교사 담당 학급·과목 시간표 및 수업 이동 교실 관리",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "event_note",
+  "accentColor": "#7F5AF0",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable-teacher-1.1.0.bodock",
+  "sha256": "d451817fa64b63acde3eb5c87d04aac6d14c7c6cf63115e862b58cb191d0a075",
+  "size": 2835
+}

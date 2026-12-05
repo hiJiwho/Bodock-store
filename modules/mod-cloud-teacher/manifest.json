@@ -1,0 +1,29 @@
+{
+  "id": "mod-cloud-teacher",
+  "name": "교사용 클라우드 · OTP",
+  "version": "1.1.0",
+  "layer": "firstmod",
+  "category": "teacher",
+  "roles": [
+    "teacher"
+  ],
+  "description": "교사 본인 Google Drive (bst-save/bst-pen/Canva/TBP) 교안 관리 및 교실 전송용 6자리 Stegano OTP 발급",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "cloud_upload",
+  "accentColor": "#7F5AF0",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc",
+    "sys.os"
+  ],
+  "required": true,
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-cloud-teacher-1.1.0.bodock",
+  "sha256": "d2d1d0a33c66545d791349933c94e74c3b48668170144fdc21d72700bf4889e0",
+  "size": 3383
+}

@@ -1,10 +1,15 @@
 {
   "id": "mod-meal",
   "name": "급식 · 급식 알람",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "layer": "firstmod",
   "category": "school",
-  "description": "오늘/내일 NEIS 급식표, 알레르기 표시, 실시간 급식 호출 알람 및 급식 투표",
+  "roles": [
+    "class",
+    "teacher",
+    "student"
+  ],
+  "description": "Boardest 오늘/내일 NEIS 급식표, 알레르기 하이라이트, 실시간 급식 호출 알람",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -13,14 +18,13 @@
     "defaultSpanY": 2
   },
   "icon": "restaurant",
-  "accentColor": "#F59E0B",
+  "accentColor": "#FF8906",
   "permissions": [
     "sys.fs",
     "sys.ipc"
   ],
   "required": true,
-  "bundle": "mod-meal-1.0.0.bodock",
-  "sha256": "2af01cac5549ecbd0add769b14785bb60abeafbeb7a852d9f6cae3704707cbc7",
-  "size": 1984,
-  "updatedAt": "2026-12-05T06:47:19.699Z"
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-meal-1.1.0.bodock",
+  "sha256": "772736d3d36cb3e46541024f9313d544840693f276035b201ec5443048695be5",
+  "size": 3451
 }

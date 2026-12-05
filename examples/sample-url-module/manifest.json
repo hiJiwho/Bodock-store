@@ -3,6 +3,7 @@
   "name": "URL 기반 웹앱 예시 (NW.js 스타일)",
   "version": "1.0.0",
   "layer": "secondmod",
+  "roles": ["teacher", "student", "class"],
   "category": "web",
   "description": "HTML 파일 없이 manifest.json에 url만 넣어 웹사이트를 앱처럼 띄우는 예시",
   "url": "https://example.com",

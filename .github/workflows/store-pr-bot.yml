@@ -37,6 +37,7 @@ jobs:
             const errors = [];
             const systemApiPermissions = [];
             const SAFE_PERMS = new Set(['storage', 'theme', 'toast']);
+            const ALLOWED_ROLES = new Set(['teacher', 'student', 'class']);
             const touchedModules = new Set();
 
             for (const f of files) {
@@ -87,6 +88,15 @@ jobs:
               }
 
               if (manifest.layer === 'secondmod') {
+                const roles = manifest.roles;
+                const hasValidRoles =
+                  Array.isArray(roles) &&
+                  roles.length > 0 &&
+                  roles.every((r) => typeof r === 'string' && ALLOWED_ROLES.has(r));
+                if (!hasValidRoles) {
+                  errors.push(`\`${modId}\`: "roles" 필드에 "teacher", "student", "class" 중 최소 1개 이상을 반드시 선택해야 합니다. 미선택 시 자동 반려됩니다.`);
+                }
+
                 const hasUrl = typeof manifest.url === 'string' && manifest.url.startsWith('https://');
                 const entryFile = path.join('modules', modId, manifest.entry || 'index.html');
                 const hasHtml = fs.existsSync(entryFile);

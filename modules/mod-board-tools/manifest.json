@@ -1,10 +1,14 @@
 {
   "id": "mod-board-tools",
-  "name": "수업 도구 · 판서",
-  "version": "1.0.0",
+  "name": "전자칠판 수업 도구",
+  "version": "1.1.0",
   "layer": "firstmod",
   "category": "classroom",
-  "description": "전자칠판 판서 캔버스, 랜덤 발표자 뽑기, 모둠 편성, 스톱워치",
+  "roles": [
+    "class",
+    "teacher"
+  ],
+  "description": "Boardest 전자칠판 수업 도구 — 판서 펜, 랜덤 발표자 뽑기, PPT/HWP 오버레이, PDF/TBP 교과서",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -13,14 +17,14 @@
     "defaultSpanY": 1
   },
   "icon": "draw",
-  "accentColor": "#EF4444",
+  "accentColor": "#EF4565",
   "permissions": [
     "sys.fs",
+    "sys.ipc",
     "sys.os"
   ],
   "required": true,
-  "bundle": "mod-board-tools-1.0.0.bodock",
-  "sha256": "19dfde9ee32e58bb9350ed8bb07c4faced58744651a824f16300324c3793193f",
-  "size": 1787,
-  "updatedAt": "2026-12-05T06:47:19.600Z"
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-board-tools-1.1.0.bodock",
+  "sha256": "5e059d36769e9531eacf6ced2ef64082c1b38bea5cc6f6c7e3a0137bb58669ef",
+  "size": 3021
 }

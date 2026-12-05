@@ -29,6 +29,12 @@
     .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
     .tag.safe { background:#042f2e; color:#5eead4; }
     .tag.review { background:#451a03; color:#fcd34d; }
+    .tag.required { background:#450a0a; color:#fca5a5; }
+    .tag.role { background:#1e1b4b; color:#c4b5fd; margin-right:4px; }
+    .callout-danger { background:linear-gradient(135deg, rgba(239,68,68,0.14), rgba(245,158,11,0.10)); border:1px solid rgba(248,113,113,0.45); border-left:4px solid #ef4444; border-radius:14px; padding:18px 20px; margin-bottom:20px; }
+    .callout-danger h3 { margin:0 0 8px; color:#fca5a5; font-size:16px; }
+    .callout-danger p { color:#f1f5f9; font-size:13.5px; margin-bottom:8px; }
+    .callout-danger p:last-child { margin-bottom:0; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:14px; }
     .mod-card { background:#030712; border:1px solid #1e293b; border-radius:14px; padding:16px; }
   </style>
@@ -50,11 +56,18 @@
       </div>
     </header>
 
+    <div class="callout-danger">
+      <h3>⚠️ 필수 안내: <code>"roles"</code> 미입력 시 PR이 자동 반려됩니다!</h3>
+      <p>모든 세컨드파티 모듈(<code>"layer": "secondmod"</code>)의 <code>manifest.json</code>에는 <strong><code>"roles"</code> 필드가 필수</strong>이며, <code>"teacher"</code>(교사), <code>"student"</code>(학생), <code>"class"</code>(교실) 중 <strong>최소 1개 이상</strong>을 반드시 지정해야 합니다.</p>
+      <p>Bo-dock Store는 각 사용자의 모드(교사 / 학생 / 교실)에 맞춰 <code>roles</code>에 포함된 모듈만 스토어에 노출합니다. <code>roles</code>가 비어 있거나 누락되었거나 허용되지 않은 값이 들어 있으면 <code>store-pr-bot</code>이 PR을 즉시 자동 반려합니다.</p>
+    </div>
+
     <section>
       <h2>1. 폴더 구조 &amp; 제출 절차</h2>
       <ol>
         <li><a style="color:#00f5d4" href="https://github.com/hiJiwho/Bodock-store">hiJiwho/Bodock-store</a> 저장소를 <strong>Fork</strong>합니다.</li>
         <li><code>modules/&lt;모듈-id&gt;/</code> 폴더를 만들고 <code>manifest.json</code>을 작성합니다. (폴더명과 <code>id</code>는 반드시 동일해야 합니다.)</li>
+        <li><code>manifest.json</code>에 <strong><code>"roles": ["teacher", "student", "class"]</code></strong> 중 노출할 대상을 최소 1개 이상 반드시 지정합니다.</li>
         <li><strong>HTML 앱 방식</strong>이면 <code>index.html</code>(및 JS/CSS)을 같이 넣고, <strong>URL 웹사이트 방식(NW.js 스타일)</strong>이면 <code>manifest.json</code>에 <code>"url": "https://..."</code>만 넣으면 됩니다.</li>
         <li><code>main</code> 브랜치로 Pull Request를 보내면 <code>store-pr-bot</code>이 자동 검증합니다.</li>
       </ol>
@@ -67,10 +80,24 @@
           <tr><td><code>name</code></td><td>필수</td><td>스토어 및 앱 서랍에 표시될 모듈 이름</td></tr>
           <tr><td><code>version</code></td><td>필수</td><td>시맨틱 버전 (예: <code>1.0.0</code>) — 올리면 사용자 기기 자동 업데이트</td></tr>
           <tr><td><code>layer</code></td><td>필수</td><td>외부 PR은 반드시 <code>"secondmod"</code></td></tr>
+          <tr><td><code>roles</code></td><td><span class="tag required">필수 (미입력 시 PR 자동 반려)</span></td><td>모듈이 노출될 대상 역할 배열 — <code>"teacher"</code>(교사), <code>"student"</code>(학생), <code>"class"</code>(교실) 중 최소 1개 이상 선택. Bo-dock Store는 선택된 역할의 사용자에게만 해당 모듈을 표시합니다.</td></tr>
           <tr><td><code>entry</code> / <code>url</code></td><td>택 1</td><td>HTML 파일명(<code>"index.html"</code>) 또는 외부 HTTPS 주소(<code>"https://..."</code>)</td></tr>
           <tr><td><code>permissions</code></td><td>권장</td><td>요청할 Bo-dock API 권한 배열 (미사용 시 <code>[]</code>)</td></tr>
         </tbody>
       </table>
+
+      <h3>manifest.json 작성 예시 (URL 기반 세컨드파티 모듈)</h3>
+      <pre>{
+  "id": "second-youtube",
+  "name": "YouTube",
+  "version": "1.0.0",
+  "layer": "secondmod",
+  "roles": ["teacher", "student", "class"],
+  "author": "Bo-dock Community Sample",
+  "description": "수업 영상 및 교육 채널을 바로 시청하는 YouTube 웹 모듈 (세컨드파티 테스트 앱)",
+  "url": "https://www.youtube.com",
+  "permissions": []
+}</pre>
     </section>
 
     <section>
@@ -112,14 +139,21 @@
     </section>
   </div>
   <script>
+    const ROLE_LABELS = { teacher: '교사', student: '학생', class: '교실' };
     fetch('./registry.json').then(r => r.json()).then(reg => {
-      document.getElementById('grid').innerHTML = (reg.modules || []).map(m => `
-        <div class="mod-card">
-          <span class="tag ${m.layer === 'firstmod' ? 'safe' : 'review'}">${m.layer === 'firstmod' ? '1st-Party' : '2nd-Party'} · v${m.version}</span>
-          <h3 style="margin:8px 0 4px">${m.name}</h3>
-          <p style="font-size:12px">${m.description || ''}</p>
-        </div>
-      `).join('');
+      document.getElementById('grid').innerHTML = (reg.modules || []).map(m => {
+        const roleBadges = Array.isArray(m.roles) && m.roles.length
+          ? `<div style="margin-top:8px">${m.roles.map(r => `<span class="tag role">${ROLE_LABELS[r] || r}</span>`).join('')}</div>`
+          : '';
+        return `
+          <div class="mod-card">
+            <span class="tag ${m.layer === 'firstmod' ? 'safe' : 'review'}">${m.layer === 'firstmod' ? '1st-Party' : '2nd-Party'} · v${m.version}</span>
+            <h3 style="margin:8px 0 4px">${m.name}</h3>
+            <p style="font-size:12px">${m.description || ''}</p>
+            ${roleBadges}
+          </div>
+        `;
+      }).join('');
     });
   </script>
 </body>

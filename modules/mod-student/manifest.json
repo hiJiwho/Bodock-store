@@ -1,10 +1,13 @@
 {
   "id": "mod-student",
   "name": "학생 포털",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "layer": "firstmod",
   "category": "student",
-  "description": "학생 스마트 디벗·스마트폰용 수행평가 D-Day, 시간표, 급식, 집중 타이머 통합 포털",
+  "roles": [
+    "student"
+  ],
+  "description": "학생 스마트 디벗·모바일 포털 — 오늘 수업, 수행평가 D-Day, 오늘 급식, 25분 집중 타이머",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -13,14 +16,13 @@
     "defaultSpanY": 2
   },
   "icon": "backpack",
-  "accentColor": "#14B8A6",
+  "accentColor": "#2CB67D",
   "permissions": [
     "sys.fs",
     "sys.ipc"
   ],
   "required": true,
-  "bundle": "mod-student-1.0.0.bodock",
-  "sha256": "80966795e71f295c7b415d6d6f02315ac4e2d400e49118b14dccf65f2f3b075c",
-  "size": 1652,
-  "updatedAt": "2026-12-05T06:47:19.732Z"
+  "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-student-1.1.0.bodock",
+  "sha256": "731daaa48da6e22eb29a8d94509b09ee18abb2f1fb5b3372f93c3af5833e82c1",
+  "size": 2923
 }
