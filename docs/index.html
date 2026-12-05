@@ -3,31 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Bo-dock Store — 모듈 업로드 가이드 &amp; 공식 레지스트리</title>
+  <title>Bo-dock Store — 세컨드파티 모듈 개발 가이드 &amp; API 레퍼런스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#090d16; --card:#111827; --border:#1f2937; --accent:#00f5d4; --accent2:#7f5af0; --text:#f8fafc; --muted:#94a3b8; }
+    :root { --bg:#0B0F19; --card:#111827; --border:#1f2937; --accent:#00f5d4; --blue:#3b82f6; --purple:#8b5cf6; --text:#f8fafc; --muted:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Segoe UI',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    body { font-family:'Noto Sans KR',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
     .wrap { max-width:1080px; margin:0 auto; padding:36px 20px 80px; }
-    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:32px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:28px; }
     .brand { display:flex; align-items:center; gap:12px; }
-    .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; font-weight:900; color:#090d16; font-size:20px; }
+    .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--purple)); display:grid; place-items:center; font-weight:900; color:#0B0F19; font-size:20px; }
     .pill { padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:13px; text-decoration:none; }
     section { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; margin-bottom:20px; }
     h2 { font-size:20px; margin-bottom:12px; color:var(--accent); }
-    h3 { font-size:16px; margin:16px 0 8px; }
+    h3 { font-size:15.5px; margin:16px 0 8px; color:#e2e8f0; }
     p, li { color:var(--muted); font-size:14px; }
     ul, ol { padding-left:20px; margin-bottom:10px; }
-    pre { background:#0b1120; border:1px solid #1e293b; border-radius:12px; padding:14px; overflow-x:auto; font-size:12.5px; color:#e2e8f0; margin:10px 0; }
+    pre { font-family:'JetBrains Mono',monospace; background:#030712; border:1px solid #1e293b; border-radius:12px; padding:14px; overflow-x:auto; font-size:12.5px; color:#e2e8f0; margin:10px 0; }
+    code { font-family:'JetBrains Mono',monospace; background:#030712; padding:2px 6px; border-radius:6px; color:#93c5fd; font-size:0.88em; }
     table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
-    th, td { border-bottom:1px solid #1e293b; padding:10px 8px; text-align:left; }
+    th, td { border-bottom:1px solid #1e293b; padding:10px 8px; text-align:left; vertical-align:top; }
     th { color:#f8fafc; }
     td { color:#cbd5e1; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin-top:14px; }
-    .mod-card { background:#0b1120; border:1px solid #1e293b; border-radius:14px; padding:16px; }
-    .badge { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-right:6px; }
-    .badge.firstmod { background:#042f2e; color:#5eead4; }
-    .badge.secondmod { background:#0c4a6e; color:#7dd3fc; }
+    .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .tag.safe { background:#042f2e; color:#5eead4; }
+    .tag.review { background:#451a03; color:#fcd34d; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:14px; }
+    .mod-card { background:#030712; border:1px solid #1e293b; border-radius:14px; padding:16px; }
   </style>
 </head>
 <body>
@@ -36,67 +39,75 @@
       <div class="brand">
         <div class="logo">B</div>
         <div>
-          <h1>Bo-dock Store 개발자 &amp; 업로드 가이드</h1>
-          <div style="color:#94a3b8;font-size:13px">실제 스토어 UI는 Bo-dock 앱 내부에서 <code>registry.json</code>을 직접 파싱해 네이티브로 표시합니다.</div>
+          <h1>Bo-dock 세컨드파티 모듈 개발 가이드</h1>
+          <div style="color:#94a3b8;font-size:13px">PR만 올리면 자동 심사 봇이 검증 후 <code>registry.json</code>에 등록합니다.</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="pill" href="https://bodock.web.app">Bo-dock 다운로드</a>
-        <a class="pill" href="./registry.json">registry.json 보기</a>
-        <a class="pill" href="https://github.com/hiJiwho/Bodock-store">PR 제출하기 (GitHub)</a>
+        <a class="pill" href="./registry.json">registry.json</a>
+        <a class="pill" href="https://github.com/hiJiwho/Bodock-store">PR 제출 (GitHub)</a>
       </div>
     </header>
 
     <section>
-      <h2>1. 세컨드파티 모듈 업로드 방법 (누구나 PR 제출 가능)</h2>
+      <h2>1. 폴더 구조 &amp; 제출 절차</h2>
       <ol>
         <li><a style="color:#00f5d4" href="https://github.com/hiJiwho/Bodock-store">hiJiwho/Bodock-store</a> 저장소를 <strong>Fork</strong>합니다.</li>
-        <li><code>modules/&lt;내-모듈-ID&gt;/</code> 폴더를 생성합니다 (영문 소문자·숫자·하이픈 권장, 예: <code>modules/my-quiz/</code>).</li>
-        <li>아래 두 방식 중 하나를 골라 <code>manifest.json</code> (+ 선택적으로 <code>index.html</code>)을 넣습니다.</li>
-        <li><code>main</code> 브랜치로 <strong>Pull Request</strong>를 생성하면 자동 심사 봇(<code>store-pr-bot</code>)이 검사합니다.</li>
+        <li><code>modules/&lt;모듈-id&gt;/</code> 폴더를 만들고 <code>manifest.json</code>을 작성합니다. (폴더명과 <code>id</code>는 반드시 동일해야 합니다.)</li>
+        <li><strong>HTML 앱 방식</strong>이면 <code>index.html</code>(및 JS/CSS)을 같이 넣고, <strong>URL 웹사이트 방식(NW.js 스타일)</strong>이면 <code>manifest.json</code>에 <code>"url": "https://..."</code>만 넣으면 됩니다.</li>
+        <li><code>main</code> 브랜치로 Pull Request를 보내면 <code>store-pr-bot</code>이 자동 검증합니다.</li>
       </ol>
 
-      <h3>방식 A · HTML 앱 모듈 (파일 직접 업로드)</h3>
-      <pre>{
-  "id": "my-quiz",
-  "name": "수업 퀴즈 타이머",
-  "version": "1.0.0",
-  "layer": "secondmod",
-  "category": "classroom",
-  "description": "HTML/JS로 만든 수업용 퀴즈 미니앱",
-  "entry": "index.html",
-  "permissions": []
-}</pre>
-
-      <h3>방식 B · URL 기반 웹사이트 앱 (NW.js 스타일 · JSON 1개만 업로드)</h3>
-      <pre>{
-  "id": "my-web-app",
-  "name": "학교 웹 도구",
-  "version": "1.0.0",
-  "layer": "secondmod",
-  "category": "web",
-  "description": "HTML 없이 외부 HTTPS 웹사이트를 Bo-dock 앱처럼 실행",
-  "url": "https://example.com",
-  "permissions": []
-}</pre>
-    </section>
-
-    <section>
-      <h2>2. 자동 심사 &amp; 자동 머지 규칙 (store-pr-bot)</h2>
+      <h3>manifest.json 필수·선택 필드</h3>
       <table>
-        <thead>
-          <tr><th>조건</th><th>봇 동작</th><th>스토어 반영</th></tr>
-        </thead>
+        <thead><tr><th>필드</th><th>필수</th><th>설명</th></tr></thead>
         <tbody>
-          <tr><td><code>permissions: []</code> 또는 <code>["storage"]</code> (시스템 API 미사용)</td><td>JSON 검증 통과 즉시 <strong>자동 승인 &amp; 자동 머지</strong></td><td>머지 직후 <code>registry.json</code> 자동 갱신 (1~2분 내 반영)</td></tr>
-          <tr><td>시스템 API 요청 (<code>sys.auth</code>, <code>sys.rtdb</code>, <code>sys.drive</code>, <code>sys.os</code>, <code>sys.net</code>)</td><td><code>needs-maintainer-review</code> 라벨 부착 후 대기</td><td><code>@hiJiwho</code> 보안 검수 및 수동 머지 후 반영</td></tr>
-          <tr><td><code>layer</code>가 <code>secondmod</code>가 아니거나 <code>modules/</code> 외부 파일 수정</td><td>자동 거부 및 오류 사유 코멘트</td><td>수정 후 재푸시 필요</td></tr>
+          <tr><td><code>id</code></td><td>필수</td><td>영문 소문자·숫자·하이픈 (폴더명과 일치)</td></tr>
+          <tr><td><code>name</code></td><td>필수</td><td>스토어 및 앱 서랍에 표시될 모듈 이름</td></tr>
+          <tr><td><code>version</code></td><td>필수</td><td>시맨틱 버전 (예: <code>1.0.0</code>) — 올리면 사용자 기기 자동 업데이트</td></tr>
+          <tr><td><code>layer</code></td><td>필수</td><td>외부 PR은 반드시 <code>"secondmod"</code></td></tr>
+          <tr><td><code>entry</code> / <code>url</code></td><td>택 1</td><td>HTML 파일명(<code>"index.html"</code>) 또는 외부 HTTPS 주소(<code>"https://..."</code>)</td></tr>
+          <tr><td><code>permissions</code></td><td>권장</td><td>요청할 Bo-dock API 권한 배열 (미사용 시 <code>[]</code>)</td></tr>
         </tbody>
       </table>
     </section>
 
     <section>
-      <h2>3. 현재 등록된 공식 레지스트리 (<code>registry.json</code> 실시간)</h2>
+      <h2>2. Bo-dock JS Bridge API 레퍼런스 (<code>window.bodock</code>)</h2>
+      <p>세컨드파티 모듈은 <code>second-layer</code> 샌드박스 안에서 아래 API를 호출할 수 있습니다.</p>
+      <table>
+        <thead><tr><th>권한 (<code>permissions</code>)</th><th>심사 구분</th><th>사용 가능한 메서드 및 설명</th></tr></thead>
+        <tbody>
+          <tr><td><code>storage</code></td><td><span class="tag safe">자동 머지</span></td><td><code>bodock.storage.get(key)</code>, <code>set(key, val)</code>, <code>remove(key)</code> — 모듈 전용 로컬 저장소</td></tr>
+          <tr><td><code>theme</code></td><td><span class="tag safe">자동 머지</span></td><td><code>bodock.theme.get()</code> — 현재 다크/라이트 모드 및 액센트 컬러</td></tr>
+          <tr><td><code>toast</code></td><td><span class="tag safe">자동 머지</span></td><td><code>bodock.ui.toast(msg)</code> — Bo-dock 네이티브 토스트 메시지</td></tr>
+          <tr><td><code>sys.school</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-school', 'getProfile')</code> — 학교·학급·전용교실 정보</td></tr>
+          <tr><td><code>sys.neis</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-neis', 'getMeal' | 'getTimetable')</code> — NEIS 급식·시간표</td></tr>
+          <tr><td><code>sys.rtdb</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-rtdb', 'get' | 'set' | 'sendMealCall')</code> — 실시간 RTDB</td></tr>
+          <tr><td><code>sys.auth</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-auth', 'getSession')</code> — 현재 교사/교실 세션</td></tr>
+          <tr><td><code>sys.drive</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-drive', 'listFiles')</code> — Google Drive <code>bst-save</code> / <code>bst-pen</code></td></tr>
+          <tr><td><code>sys.net</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.net.fetch(url, opts)</code> — CORS 우회 네트워크 요청</td></tr>
+          <tr><td><code>sys.os</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-pdf', 'openPdf')</code> 등 시스템 뷰어/앱 호출</td></tr>
+        </tbody>
+      </table>
+
+      <h3>HTML 모듈에서 API 호출 예시</h3>
+      <pre>&lt;script&gt;
+  async function loadData() {
+    // 1. 자동 통과 권한 (storage / toast)
+    await window.bodock.storage.set('lastOpened', Date.now());
+    window.bodock.ui.toast('모듈이 준비되었습니다!');
+
+    // 2. 시스템 API (manifest.json에 "sys.neis" 선언 필요)
+    const meal = await window.bodock.call('sys-neis', 'getMeal', {});
+    console.log(meal.dishes);
+  }
+&lt;/script&gt;</pre>
+    </section>
+
+    <section>
+      <h2>3. 현재 등록된 스토어 레지스트리 (<code>registry.json</code> 실시간)</h2>
       <div class="grid" id="grid">불러오는 중...</div>
     </section>
   </div>
@@ -104,10 +115,7 @@
     fetch('./registry.json').then(r => r.json()).then(reg => {
       document.getElementById('grid').innerHTML = (reg.modules || []).map(m => `
         <div class="mod-card">
-          <div>
-            <span class="badge ${m.layer}">${m.layer === 'firstmod' ? '1st-Party (권장)' : '2nd-Party'}</span>
-            <span style="font-size:12px;color:#64748b">v${m.version}</span>
-          </div>
+          <span class="tag ${m.layer === 'firstmod' ? 'safe' : 'review'}">${m.layer === 'firstmod' ? '1st-Party' : '2nd-Party'} · v${m.version}</span>
           <h3 style="margin:8px 0 4px">${m.name}</h3>
           <p style="font-size:12px">${m.description || ''}</p>
         </div>
