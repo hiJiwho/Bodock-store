@@ -1,10 +1,10 @@
 {
   "id": "mod-cloud",
-  "name": "교안 클라우드 (bst-save)",
+  "name": "클라우드 · Canva 교안",
   "version": "1.0.0",
   "layer": "firstmod",
   "category": "classroom",
-  "description": "Google Drive bst-save · bst-pen · TBP 스마트 교과서 · USB 탐색기 및 확장자 원클릭 필터",
+  "description": "Google Drive bst-save · bst-pen · USB 탐색기 및 Canva(.canva.bst) 교안 연동 통합 모듈",
   "entry": "logic.js",
   "ui": {
     "widget": "widget.rfwtxt",
@@ -20,7 +20,7 @@
   ],
   "required": true,
   "bundle": "mod-cloud-1.0.0.bodock",
-  "sha256": "0331b512ecf978d7c0c30c9850e887c877d2dbf371c8058f2a9aec43b972a353",
-  "size": 1912,
-  "updatedAt": "2026-12-05T06:05:14.876Z"
+  "sha256": "fe050d898e1ac01616d36746c8681ff0951404f57e72762c6d4aef5b057e69d5",
+  "size": 1893,
+  "updatedAt": "2026-12-05T06:47:19.665Z"
 }
