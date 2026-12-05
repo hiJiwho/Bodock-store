@@ -1,0 +1,26 @@
+{
+  "id": "mod-teacher",
+  "name": "교사 통합 제어",
+  "version": "1.0.0",
+  "layer": "firstmod",
+  "category": "teacher",
+  "description": "실시간 급식 호출 발신, 24시간 온라인 교실 모니터링, 쪽지 전송, 6자리 OTP 발급",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "school",
+  "accentColor": "#8B5CF6",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "bundle": "mod-teacher-1.0.0.bodock",
+  "sha256": "9852bbb19bf4eb4b5114b9b702b01c5d3f95ba4ba0dd850cc2f3422830f9c64a",
+  "size": 2138,
+  "updatedAt": "2026-12-05T06:05:14.973Z"
+}

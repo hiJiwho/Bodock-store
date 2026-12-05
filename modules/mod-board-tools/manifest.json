@@ -1,0 +1,26 @@
+{
+  "id": "mod-board-tools",
+  "name": "수업 도구 · 판서",
+  "version": "1.0.0",
+  "layer": "firstmod",
+  "category": "classroom",
+  "description": "전자칠판 판서 캔버스, 랜덤 발표자 뽑기, 모둠 편성, 스톱워치",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 1
+  },
+  "icon": "draw",
+  "accentColor": "#EF4444",
+  "permissions": [
+    "sys.fs",
+    "sys.os"
+  ],
+  "required": true,
+  "bundle": "mod-board-tools-1.0.0.bodock",
+  "sha256": "19dfde9ee32e58bb9350ed8bb07c4faced58744651a824f16300324c3793193f",
+  "size": 1787,
+  "updatedAt": "2026-12-05T06:05:14.814Z"
+}

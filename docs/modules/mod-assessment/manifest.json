@@ -1,0 +1,26 @@
+{
+  "id": "mod-assessment",
+  "name": "수행평가 · 알림장",
+  "version": "1.0.0",
+  "layer": "firstmod",
+  "category": "school",
+  "description": "수행평가 D-Day 캘린더, 학사일정 및 우리 반 알림장",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "assignment",
+  "accentColor": "#EC4899",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "bundle": "mod-assessment-1.0.0.bodock",
+  "sha256": "4c572cb6d5e4afc084d65db444329e2fe3cc34439b8db0b6bfbb2f27c491116f",
+  "size": 1671,
+  "updatedAt": "2026-12-05T06:05:14.781Z"
+}

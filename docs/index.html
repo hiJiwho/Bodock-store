@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bo-dock Store — 공식 모듈 스토어</title>
+  <style>
+    :root { --bg:#090d16; --card:#111827; --border:#1f2937; --accent:#00f5d4; --accent2:#7f5af0; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Segoe UI',sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:32px 20px 80px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:grid; place-items:center; font-weight:900; color:#090d16; font-size:20px; }
+    .sub { color:var(--muted); font-size:13px; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; align-items:center; }
+    .pill { padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:13px; cursor:pointer; text-decoration:none; }
+    .pill.active { border-color:var(--accent); color:var(--accent); }
+    input.search { margin-left:auto; min-width:220px; padding:9px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:10px; }
+    .badges { display:flex; gap:6px; flex-wrap:wrap; }
+    .badge { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; }
+    .badge.firstmod { background:#042f2e; color:#5eead4; }
+    .badge.secondmod { background:#0c4a6e; color:#7dd3fc; }
+    .badge.required { background:#450a0a; color:#fca5a5; }
+    .card p { color:var(--muted); font-size:13px; flex:1; }
+    .meta { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#64748b; padding-top:10px; border-top:1px solid #1e293b; }
+    .btn { padding:7px 12px; border-radius:10px; background:var(--accent); color:#090d16; font-weight:700; font-size:12px; text-decoration:none; }
+    .btn.sec { background:#1e293b; color:var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>Bo-dock Store</h1>
+          <div class="sub">GitHub Pages 기반 공식 스토어 · 퍼스트파티(필수) &amp; 커뮤니티 PR 세컨드파티 모듈</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="pill" href="https://bodock.web.app">Bo-dock 다운로드</a>
+        <a class="pill" href="https://github.com/hiJiwho/Bodock-store">PR로 모듈 올리기</a>
+        <a class="pill" href="./registry.json">registry.json</a>
+      </div>
+    </header>
+
+    <div class="bar" id="filters">
+      <button class="pill active" data-layer="all">전체</button>
+      <button class="pill" data-layer="firstmod">퍼스트파티 (필수 · RFW+JS)</button>
+      <button class="pill" data-layer="secondmod">세컨드파티 (HTML · URL 앱)</button>
+      <input class="search" id="search" placeholder="모듈 이름/ID 검색..." />
+    </div>
+
+    <div class="grid" id="grid">스토어 목록 불러오는 중...</div>
+  </div>
+  <script>
+    let all = [], layer = 'all', q = '';
+    function render() {
+      const list = all.filter(m =>
+        (layer === 'all' || m.layer === layer) &&
+        (!q || (m.name + ' ' + m.id + ' ' + (m.description || '')).toLowerCase().includes(q))
+      );
+      document.getElementById('grid').innerHTML = list.map(m => `
+        <article class="card">
+          <div class="badges">
+            <span class="badge ${m.layer}">${m.layer === 'firstmod' ? '1st-Party · RFW+JS' : ('2nd-Party · ' + (m.mode === 'url' ? 'URL 앱' : 'HTML 앱'))}</span>
+            ${m.required ? '<span class="badge required">필수 설치</span>' : ''}
+            <span class="badge" style="background:#1e293b;color:#cbd5e1">v${m.version}</span>
+          </div>
+          <h3>${m.name} <span style="font-size:12px;color:#64748b">${m.id}</span></h3>
+          <p>${m.description || ''}</p>
+          <div class="meta">
+            <span>권한: ${(m.permissions && m.permissions.length) ? m.permissions.join(', ') : '없음 (자동 통과)'}</span>
+            <div style="display:flex;gap:6px">
+              ${m.launchUrl ? `<a class="btn sec" href="${m.launchUrl}" target="_blank">열기</a>` : ''}
+              ${m.downloadUrl ? `<a class="btn sec" href="${m.downloadUrl}">.bodock</a>` : ''}
+              <a class="btn" href="bodocktools://install/${m.id}">설치</a>
+            </div>
+          </div>
+        </article>
+      `).join('') || '<p style="color:#94a3b8">검색 결과가 없습니다.</p>';
+    }
+    document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('#filters button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      layer = b.dataset.layer;
+      render();
+    });
+    document.getElementById('search').oninput = e => { q = e.target.value.trim().toLowerCase(); render(); };
+    fetch('./registry.json').then(r => r.json()).then(reg => { all = reg.modules || []; render(); });
+  </script>
+</body>
+</html>

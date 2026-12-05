@@ -1,0 +1,26 @@
+{
+  "id": "mod-meal",
+  "name": "급식 · 급식 호출",
+  "version": "1.0.0",
+  "layer": "firstmod",
+  "category": "school",
+  "description": "NEIS 오늘의 급식표, 알레르기 표시, 실시간 급식 호출 수신 및 급식 투표",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "restaurant",
+  "accentColor": "#F59E0B",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "bundle": "mod-meal-1.0.0.bodock",
+  "sha256": "938db82ecdf48136fcec488effa5727beb17a667e33fe5a19a86a89b13840a17",
+  "size": 1979,
+  "updatedAt": "2026-12-05T06:05:14.907Z"
+}

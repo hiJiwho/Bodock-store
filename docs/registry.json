@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 2,
+  "platform": "Bo-dock Store",
+  "generatedAt": "2026-12-05T06:06:52.268Z",
+  "storeUrl": "https://hijiwho.github.io/Bodock-store/",
+  "portalUrl": "https://bodock.web.app",
+  "sysmodRegistryUrl": "https://bdo.web.app/sysmod/registry.json",
+  "requiredFirstPartyIds": [
+    "mod-assessment",
+    "mod-board-tools",
+    "mod-clock",
+    "mod-cloud",
+    "mod-meal",
+    "mod-student",
+    "mod-teacher",
+    "mod-timetable"
+  ],
+  "modules": [
+    {
+      "id": "canva-web",
+      "name": "Canva 수업 교안",
+      "version": "1.0.0",
+      "layer": "secondmod",
+      "category": "classroom",
+      "description": "HTML 없이 manifest.json의 URL만으로 실행되는 NW.js 스타일 웹 앱 모듈 예시",
+      "url": "https://www.canva.com",
+      "icon": "palette",
+      "accentColor": "#7F5AF0",
+      "permissions": [],
+      "launchUrl": "https://www.canva.com",
+      "mode": "url"
+    },
+    {
+      "id": "mod-assessment",
+      "name": "수행평가 · 알림장",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "school",
+      "description": "수행평가 D-Day 캘린더, 학사일정 및 우리 반 알림장",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 2
+      },
+      "icon": "assignment",
+      "accentColor": "#EC4899",
+      "permissions": [
+        "sys.fs",
+        "sys.ipc"
+      ],
+      "required": true,
+      "bundle": "mod-assessment-1.0.0.bodock",
+      "sha256": "4c572cb6d5e4afc084d65db444329e2fe3cc34439b8db0b6bfbb2f27c491116f",
+      "size": 1671,
+      "updatedAt": "2026-12-05T06:05:14.781Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-assessment/mod-assessment-1.0.0.bodock"
+    },
+    {
+      "id": "mod-board-tools",
+      "name": "수업 도구 · 판서",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "classroom",
+      "description": "전자칠판 판서 캔버스, 랜덤 발표자 뽑기, 모둠 편성, 스톱워치",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 1
+      },
+      "icon": "draw",
+      "accentColor": "#EF4444",
+      "permissions": [
+        "sys.fs",
+        "sys.os"
+      ],
+      "required": true,
+      "bundle": "mod-board-tools-1.0.0.bodock",
+      "sha256": "19dfde9ee32e58bb9350ed8bb07c4faced58744651a824f16300324c3793193f",
+      "size": 1787,
+      "updatedAt": "2026-12-05T06:05:14.814Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-board-tools/mod-board-tools-1.0.0.bodock"
+    },
+    {
+      "id": "mod-clock",
+      "name": "시계 · 교시 타이머",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "classroom",
+      "description": "교실 실시간 디지털 시계, 교시 카운트다운, 집중 타이머 및 절전 스케줄러",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 1
+      },
+      "icon": "schedule",
+      "accentColor": "#00C2A8",
+      "permissions": [
+        "sys.fs"
+      ],
+      "required": true,
+      "bundle": "mod-clock-1.0.0.bodock",
+      "sha256": "f9e1248c80ae2e16467a3885e79efa48d87e01d67aff2ea18428cd143958c2df",
+      "size": 2046,
+      "updatedAt": "2026-12-05T06:05:14.845Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-clock/mod-clock-1.0.0.bodock"
+    },
+    {
+      "id": "mod-cloud",
+      "name": "교안 클라우드 (bst-save)",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "classroom",
+      "description": "Google Drive bst-save · bst-pen · TBP 스마트 교과서 · USB 탐색기 및 확장자 원클릭 필터",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 2
+      },
+      "icon": "cloud_queue",
+      "accentColor": "#3B82F6",
+      "permissions": [
+        "sys.fs",
+        "sys.ipc"
+      ],
+      "required": true,
+      "bundle": "mod-cloud-1.0.0.bodock",
+      "sha256": "0331b512ecf978d7c0c30c9850e887c877d2dbf371c8058f2a9aec43b972a353",
+      "size": 1912,
+      "updatedAt": "2026-12-05T06:05:14.876Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-cloud/mod-cloud-1.0.0.bodock"
+    },
+    {
+      "id": "mod-meal",
+      "name": "급식 · 급식 호출",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "school",
+      "description": "NEIS 오늘의 급식표, 알레르기 표시, 실시간 급식 호출 수신 및 급식 투표",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 2
+      },
+      "icon": "restaurant",
+      "accentColor": "#F59E0B",
+      "permissions": [
+        "sys.fs",
+        "sys.ipc"
+      ],
+      "required": true,
+      "bundle": "mod-meal-1.0.0.bodock",
+      "sha256": "938db82ecdf48136fcec488effa5727beb17a667e33fe5a19a86a89b13840a17",
+      "size": 1979,
+      "updatedAt": "2026-12-05T06:05:14.907Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-meal/mod-meal-1.0.0.bodock"
+    },
+    {
+      "id": "mod-student",
+      "name": "학생 포털",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "student",
+      "description": "학생 스마트 디벗·스마트폰용 수행평가 D-Day, 시간표, 급식, 집중 타이머 통합 포털",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 2
+      },
+      "icon": "backpack",
+      "accentColor": "#14B8A6",
+      "permissions": [
+        "sys.fs",
+        "sys.ipc"
+      ],
+      "required": true,
+      "bundle": "mod-student-1.0.0.bodock",
+      "sha256": "80966795e71f295c7b415d6d6f02315ac4e2d400e49118b14dccf65f2f3b075c",
+      "size": 1652,
+      "updatedAt": "2026-12-05T06:05:14.942Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-student/mod-student-1.0.0.bodock"
+    },
+    {
+      "id": "mod-teacher",
+      "name": "교사 통합 제어",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "teacher",
+      "description": "실시간 급식 호출 발신, 24시간 온라인 교실 모니터링, 쪽지 전송, 6자리 OTP 발급",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 2
+      },
+      "icon": "school",
+      "accentColor": "#8B5CF6",
+      "permissions": [
+        "sys.fs",
+        "sys.ipc"
+      ],
+      "required": true,
+      "bundle": "mod-teacher-1.0.0.bodock",
+      "sha256": "9852bbb19bf4eb4b5114b9b702b01c5d3f95ba4ba0dd850cc2f3422830f9c64a",
+      "size": 2138,
+      "updatedAt": "2026-12-05T06:05:14.973Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-teacher/mod-teacher-1.0.0.bodock"
+    },
+    {
+      "id": "mod-timetable",
+      "name": "실시간 시간표",
+      "version": "1.0.0",
+      "layer": "firstmod",
+      "category": "classroom",
+      "description": "컴시간 연동 실시간 학급·전용교실 시간표 위젯 및 주간 시간표",
+      "entry": "logic.js",
+      "ui": {
+        "widget": "widget.rfwtxt",
+        "app": "app.rfwtxt",
+        "defaultSpanX": 2,
+        "defaultSpanY": 2
+      },
+      "icon": "calendar_view_week",
+      "accentColor": "#6366F1",
+      "permissions": [
+        "sys.fs",
+        "sys.ipc"
+      ],
+      "required": true,
+      "bundle": "mod-timetable-1.0.0.bodock",
+      "sha256": "ac454fec0df70d7d4714c4ed29fafa0bc819b54d443777c6880e5c75b55d190b",
+      "size": 1894,
+      "updatedAt": "2026-12-05T06:05:15.003Z",
+      "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable/mod-timetable-1.0.0.bodock"
+    },
+    {
+      "id": "pdf-pen",
+      "name": "PDF · 판서 뷰어",
+      "version": "1.0.0",
+      "layer": "secondmod",
+      "category": "classroom",
+      "description": "PDF 열람 및 실시간 펜·형광펜 판서를 지원하는 Second-Layer HTML 모듈",
+      "entry": "index.html",
+      "icon": "picture_as_pdf",
+      "accentColor": "#EF4444",
+      "permissions": [],
+      "launchUrl": "https://hijiwho.github.io/Bodock-store/modules/pdf-pen/index.html",
+      "mode": "html"
+    }
+  ]
+}

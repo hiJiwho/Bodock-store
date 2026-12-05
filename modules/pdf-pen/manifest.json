@@ -1,0 +1,12 @@
+{
+  "id": "pdf-pen",
+  "name": "PDF · 판서 뷰어",
+  "version": "1.0.0",
+  "layer": "secondmod",
+  "category": "classroom",
+  "description": "PDF 열람 및 실시간 펜·형광펜 판서를 지원하는 Second-Layer HTML 모듈",
+  "entry": "index.html",
+  "icon": "picture_as_pdf",
+  "accentColor": "#EF4444",
+  "permissions": []
+}

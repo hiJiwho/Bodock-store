@@ -1,0 +1,26 @@
+{
+  "id": "mod-cloud",
+  "name": "교안 클라우드 (bst-save)",
+  "version": "1.0.0",
+  "layer": "firstmod",
+  "category": "classroom",
+  "description": "Google Drive bst-save · bst-pen · TBP 스마트 교과서 · USB 탐색기 및 확장자 원클릭 필터",
+  "entry": "logic.js",
+  "ui": {
+    "widget": "widget.rfwtxt",
+    "app": "app.rfwtxt",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2
+  },
+  "icon": "cloud_queue",
+  "accentColor": "#3B82F6",
+  "permissions": [
+    "sys.fs",
+    "sys.ipc"
+  ],
+  "required": true,
+  "bundle": "mod-cloud-1.0.0.bodock",
+  "sha256": "0331b512ecf978d7c0c30c9850e887c877d2dbf371c8058f2a9aec43b972a353",
+  "size": 1912,
+  "updatedAt": "2026-12-05T06:05:14.876Z"
+}
