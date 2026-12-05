@@ -118,8 +118,8 @@
       ],
       "required": true,
       "bundle": "mod-cloud-1.0.0.bodock",
-      "sha256": "fe050d898e1ac01616d36746c8681ff0951404f57e72762c6d4aef5b057e69d5",
-      "size": 1893,
+      "sha256": "76f0b22911007804fc2219703a28c008448a9dc2d5cc1f3e1954f674682bb2b0",
+      "size": 1914,
       "updatedAt": "2026-12-05T06:47:19.665Z",
       "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-cloud/mod-cloud-1.0.0.bodock"
     },
@@ -145,8 +145,8 @@
       ],
       "required": true,
       "bundle": "mod-meal-1.0.0.bodock",
-      "sha256": "2af01cac5549ecbd0add769b14785bb60abeafbeb7a852d9f6cae3704707cbc7",
-      "size": 1984,
+      "sha256": "98e6b49d4c894de32412708b433f52c0c45234f2dee0b8c97f46efd5e308851c",
+      "size": 2022,
       "updatedAt": "2026-12-05T06:47:19.699Z",
       "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-meal/mod-meal-1.0.0.bodock"
     },
@@ -199,8 +199,8 @@
       ],
       "required": true,
       "bundle": "mod-teacher-1.0.0.bodock",
-      "sha256": "9852bbb19bf4eb4b5114b9b702b01c5d3f95ba4ba0dd850cc2f3422830f9c64a",
-      "size": 2138,
+      "sha256": "e3e1f95b707c287632c5c77a6d4e91d80d1c5f4d4b81ab5447996c0c9ea96e3b",
+      "size": 2159,
       "updatedAt": "2026-12-05T06:47:19.765Z",
       "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-teacher/mod-teacher-1.0.0.bodock"
     },
@@ -226,8 +226,8 @@
       ],
       "required": true,
       "bundle": "mod-timetable-1.0.0.bodock",
-      "sha256": "ac454fec0df70d7d4714c4ed29fafa0bc819b54d443777c6880e5c75b55d190b",
-      "size": 1894,
+      "sha256": "d697185c8fafecc5a938998513102ba36e17047731477ee9ab47944bd097149f",
+      "size": 1918,
       "updatedAt": "2026-12-05T06:47:19.798Z",
       "downloadUrl": "https://hijiwho.github.io/Bodock-store/modules/mod-timetable/mod-timetable-1.0.0.bodock"
     }
