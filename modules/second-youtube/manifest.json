@@ -1,9 +1,13 @@
 {
   "id": "second-youtube",
   "name": "YouTube",
-  "version": "1.0.0",
+  "version": "0.7.0.0",
   "layer": "secondmod",
-  "roles": ["teacher", "student", "class"],
+  "roles": [
+    "teacher",
+    "student",
+    "class"
+  ],
   "author": "Bo-dock Community Sample",
   "description": "수업 영상 및 교육 채널을 바로 시청하는 YouTube 웹 모듈 (세컨드파티 테스트 앱)",
   "url": "https://www.youtube.com",

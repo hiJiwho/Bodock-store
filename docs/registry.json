@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "platform": "Bo-dock",
-  "generatedAt": "2026-12-05T14:15:03.024Z",
+  "generatedAt": "2026-12-06T08:40:00.000Z",
   "portalUrl": "https://bodock.web.app",
   "cdnBaseUrl": "https://bdo.web.app/modules",
   "presets": {
@@ -75,7 +75,7 @@
     {
       "id": "mod-clock",
       "name": "ClockDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -107,7 +107,7 @@
     {
       "id": "mod-timetable",
       "name": "TimetableDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -137,7 +137,7 @@
     {
       "id": "mod-timetable-student",
       "name": "TimetableDock · 학생용",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "student",
       "roles": [
@@ -168,7 +168,7 @@
     {
       "id": "mod-timetable-teacher",
       "name": "TimetableDock · 교사용",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "teacher",
       "roles": [
@@ -198,7 +198,7 @@
     {
       "id": "mod-meal",
       "name": "EatDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "school",
       "roles": [
@@ -230,7 +230,7 @@
     {
       "id": "mod-cloud",
       "name": "CloudDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -261,7 +261,7 @@
     {
       "id": "mod-cloud-teacher",
       "name": "CloudDock · 교사용",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "teacher",
       "roles": [
@@ -292,7 +292,7 @@
     {
       "id": "mod-assessment",
       "name": "TaskDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "school",
       "roles": [
@@ -323,7 +323,7 @@
     {
       "id": "mod-assessment-teacher",
       "name": "TaskDock · 교사용",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "teacher",
       "roles": [
@@ -353,7 +353,7 @@
     {
       "id": "mod-pendock",
       "name": "PenDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -386,7 +386,7 @@
     {
       "id": "mod-randomdock",
       "name": "RandomDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -418,7 +418,7 @@
     {
       "id": "mod-filesdock",
       "name": "FilesDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -451,7 +451,7 @@
     {
       "id": "mod-teacher",
       "name": "TeacherDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "teacher",
       "roles": [
@@ -484,7 +484,7 @@
     {
       "id": "mod-student",
       "name": "StudentDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "student",
       "roles": [
@@ -515,7 +515,7 @@
     {
       "id": "mod-calendardock",
       "name": "CalendarDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "school",
       "roles": [
@@ -549,7 +549,7 @@
     {
       "id": "mod-noisedock",
       "name": "NoiseDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -581,7 +581,7 @@
     {
       "id": "mod-canvadock",
       "name": "CanvaDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -614,7 +614,7 @@
     {
       "id": "mod-videodock",
       "name": "VideoDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -648,7 +648,7 @@
     {
       "id": "mod-usbdock",
       "name": "UsbDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -681,7 +681,7 @@
     {
       "id": "mod-searchdock",
       "name": "SearchDock",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "classroom",
       "roles": [
@@ -715,7 +715,7 @@
     {
       "id": "mod-mealcall-teacher",
       "name": "MealCallDock · 교사용 급식 호출",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "teacher",
       "roles": [
@@ -747,7 +747,7 @@
     {
       "id": "mod-msgdock-teacher",
       "name": "MsgDock · 교사용 교실 쪽지",
-      "version": "1.3.0",
+      "version": "0.7.0.0",
       "layer": "firstmod",
       "category": "teacher",
       "roles": [
@@ -779,7 +779,7 @@
     {
       "id": "second-youtube",
       "name": "YouTube",
-      "version": "1.0.0",
+      "version": "0.7.0.0",
       "layer": "secondmod",
       "roles": [
         "teacher",

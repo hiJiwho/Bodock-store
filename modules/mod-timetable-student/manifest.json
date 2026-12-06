@@ -1,7 +1,7 @@
 {
   "id": "mod-timetable-student",
   "name": "우리 반 시간표",
-  "version": "1.2.0",
+  "version": "0.7.0.0",
   "layer": "firstmod",
   "category": "student",
   "roles": [

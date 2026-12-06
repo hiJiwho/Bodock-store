@@ -1,0 +1,24 @@
+{
+  "id": "ext-classroom-poll",
+  "name": "실시간 학급 투표",
+  "version": "0.7.0.0",
+  "layer": "secondmod",
+  "presentation": "modal",
+  "developer": "Bo-dock Community",
+  "roles": [
+    "teacher",
+    "class",
+    "student"
+  ],
+  "category": "classroom",
+  "description": "교사와 학급이 2~4개의 선택지로 실시간 투표를 만들고, 화면 탭으로 즉시 득표를 집계·저장하는 Bo-dock SDK 서드파티 예시 모듈",
+  "entry": "index.html",
+  "permissions": [
+    "school",
+    "kv",
+    "toast"
+  ],
+  "icon": "poll",
+  "brandColor": "#06B6D4",
+  "brandColorEnd": "#3B82F6"
+}

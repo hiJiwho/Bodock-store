@@ -1,7 +1,7 @@
 {
   "id": "mod-student",
   "name": "학생 포털",
-  "version": "1.2.0",
+  "version": "0.7.0.0",
   "layer": "firstmod",
   "category": "student",
   "roles": [

@@ -1,7 +1,7 @@
 {
   "id": "mod-clock",
   "name": "시계 · 교시 타이머",
-  "version": "1.2.0",
+  "version": "0.7.0.0",
   "layer": "firstmod",
   "category": "classroom",
   "roles": [

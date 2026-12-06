@@ -1,7 +1,7 @@
 {
   "id": "mod-cloud-teacher",
   "name": "교사용 클라우드 · OTP",
-  "version": "1.2.0",
+  "version": "0.7.0.0",
   "layer": "firstmod",
   "category": "teacher",
   "roles": [
