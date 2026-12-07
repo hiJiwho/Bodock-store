@@ -1,0 +1,13 @@
+{
+  "id": "timer-web",
+  "name": "포모도로 웹 타이머",
+  "description": "Community Second-Party HTML timer running in sys-webview sandbox.",
+  "version": "1.0.0",
+  "modes": [
+    "classroom",
+    "teacher"
+  ],
+  "permissions": [
+    "sdk.basic"
+  ]
+}

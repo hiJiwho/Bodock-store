@@ -1,0 +1,13 @@
+{
+  "id": "pdf-pen",
+  "name": "PDF · 웹 판서 뷰어",
+  "description": "Sandboxed HTML5 PDF & Canvas viewer running on sys-webview with minimal BodockSDK.",
+  "version": "1.0.0",
+  "modes": [
+    "classroom",
+    "teacher"
+  ],
+  "permissions": [
+    "sdk.basic"
+  ]
+}
