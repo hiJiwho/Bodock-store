@@ -1,0 +1,21 @@
+{
+  "id": "pdf-pen",
+  "tier": "second",
+  "format": "web.BDM",
+  "manifest": {
+    "id": "pdf-pen",
+    "name": "PDF · 웹 판서 뷰어",
+    "description": "Sandboxed HTML5 PDF & Canvas viewer running on sys-webview with minimal BodockSDK.",
+    "version": "1.0.0",
+    "modes": [
+      "classroom",
+      "teacher"
+    ],
+    "permissions": [
+      "sdk.basic"
+    ]
+  },
+  "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/pdf-pen/index.html",
+  "title": "PDF · 웹 판서 뷰어",
+  "html": "<!doctype html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <title>Bo-dock PDF Web Viewer</title>\n  <style>\n    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; height: 100vh; }\n    .card { padding: 24px 32px; border-radius: 16px; background: #1e293b; text-align: center; }\n  </style>\n</head>\n<body>\n  <div class=\"card\">\n    <h2>PDF · 웹 판서 뷰어 (Second-Party)</h2>\n    <p>sys-webview 샌드박스 + 최소 권한 BodockSDK로 실행됩니다.</p>\n  </div>\n</body>\n</html>\n"
+}

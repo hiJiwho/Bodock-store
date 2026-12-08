@@ -1,0 +1,21 @@
+{
+  "id": "timer-web",
+  "tier": "second",
+  "format": "web.BDM",
+  "manifest": {
+    "id": "timer-web",
+    "name": "포모도로 웹 타이머",
+    "description": "Community Second-Party HTML timer running in sys-webview sandbox.",
+    "version": "1.0.0",
+    "modes": [
+      "classroom",
+      "teacher"
+    ],
+    "permissions": [
+      "sdk.basic"
+    ]
+  },
+  "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/timer-web/index.html",
+  "title": "포모도로 웹 타이머",
+  "html": "<!doctype html>\n<html lang=\"ko\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n  <title>Pomodoro Timer</title>\n  <style>\n    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: grid; place-items: center; height: 100vh; }\n    .time { font-size: 56px; font-weight: 700; letter-spacing: 2px; }\n  </style>\n</head>\n<body>\n  <div class=\"time\" id=\"t\">25:00</div>\n</body>\n</html>\n"
+}

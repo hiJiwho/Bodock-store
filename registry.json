@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "generatedAt": "2026-12-07T15:53:49.087547Z",
   "bootstrapModuleId": "sys-store",
-  "bootstrapUrl": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-store.bdec",
+  "bootstrapUrl": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-store.sys.BDM",
   "counts": {
     "system": 10,
     "first": 9,
@@ -16,7 +16,7 @@
       "description": "Teacher/Classroom mode authentication, OAuth loopback callback receiver, Passkey (?key=&c=) URL builder, and OTP.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -34,7 +34,7 @@
         "crypto",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-auth.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-auth.sys.BDM",
       "sha256": "f5e19a326783696e5ab95e5d032a6b48f92aa1c14bd51328303853edc75123f7",
       "sizeBytes": 766447,
       "rawEvcBytes": 766394
@@ -46,7 +46,7 @@
       "description": "Google Drive API v3, Cloudflare Worker token refresh (with email/teacherId), and Firebase RTDB sync.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -61,7 +61,7 @@
         "kv",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-cloud.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-cloud.sys.BDM",
       "sha256": "094bcbb6f93ee397ccb3ccc9037efb1a52d90ec06a9696518e4072093e4138d4",
       "sizeBytes": 766367,
       "rawEvcBytes": 766314
@@ -73,7 +73,7 @@
       "description": "Local/USB file browser helper and .bstTBP / .pen package metadata parser.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -88,7 +88,7 @@
         "zip",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-files.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-files.sys.BDM",
       "sha256": "fe94867d6d052d709ca2ee869bd725d8e350ab63f0d762c2dde1071c694ecede",
       "sizeBytes": 766052,
       "rawEvcBytes": 765999
@@ -100,7 +100,7 @@
       "description": "NEIS Open API client for school lookup, daily/monthly meals, allergy decoding, and academic calendar.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -115,7 +115,7 @@
         "kv",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-neis.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-neis.sys.BDM",
       "sha256": "a5bf8521b8ae2243e8435a552e4a494716271c9534c5abe21bafe1d5d136ac71",
       "sizeBytes": 766090,
       "rawEvcBytes": 766037
@@ -127,7 +127,7 @@
       "description": "Color presets, brush widths, eraser, and stroke serialization driving Root NativePenEngine.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -142,7 +142,7 @@
         "kv",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-pen-tools.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-pen-tools.sys.BDM",
       "sha256": "61433ea48cb38b59eeaf576746e5f4c4853737a86203431bb58c6cc08ba5f204",
       "sizeBytes": 766155,
       "rawEvcBytes": 766102
@@ -154,7 +154,7 @@
       "description": "NTP time sync, period bell countdown, and classroom sleep scheduler.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -168,7 +168,7 @@
         "kv",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-scheduler.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-scheduler.sys.BDM",
       "sha256": "245198f91624e79ad2bb3ed357514cbdac7f53dba5a108beeb0da830d9c56279",
       "sizeBytes": 765834,
       "rawEvcBytes": 765781
@@ -180,7 +180,7 @@
       "description": "Root-bootstrapped store that installs all required System modules and runs silent background A/B updates on every launch.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -197,7 +197,7 @@
         "store.ab",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-store.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-store.sys.BDM",
       "sha256": "dcb1128f9eab44fe7f6782f6fc65a2f76d423ad526c1292214c171aa8e9097b0",
       "sizeBytes": 768089,
       "rawEvcBytes": 768036
@@ -209,7 +209,7 @@
       "description": "Shared teacher-mode service for classroom notices, meal-call, messaging, and assessment broadcast.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -224,7 +224,7 @@
         "kv",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-teacher.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-teacher.sys.BDM",
       "sha256": "4ae69d4e855377c9bb081517c2012df31886922e91d7dc601762fbba5cb7f7e1",
       "sizeBytes": 765776,
       "rawEvcBytes": 765723
@@ -236,7 +236,7 @@
       "description": "Unified NEIS & Comcigan timetable resolver with classroom/teacher filtering.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -251,7 +251,7 @@
         "kv",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-timetable.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-timetable.sys.BDM",
       "sha256": "ba56835eacba45adfc551fc3c106b0b83efc1d751db70cfa9045e5be7eccb902",
       "sizeBytes": 765783,
       "rawEvcBytes": 765730
@@ -263,7 +263,7 @@
       "description": "Platform WebView abstraction (Windows Edge WebView2, Android Gecko/WebView, macOS WebKit) and minimal Second-Party BodockSDK bridge.",
       "version": "2.0.0",
       "tier": "system",
-      "format": "bdec",
+      "format": "sys.BDM",
       "encrypted": true,
       "required": true,
       "modes": [
@@ -277,7 +277,7 @@
         "webview",
         "ipc"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-webview.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/system/sys-webview.sys.BDM",
       "sha256": "46e388913c6dca641ebfa96511b32cf232661308ebb998f767b9e2ef7f30bd26",
       "sizeBytes": 766483,
       "rawEvcBytes": 766430
@@ -289,7 +289,7 @@
       "description": "Classroom performance assessment D-Day tracker synced via RTDB.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -303,7 +303,7 @@
         "sys-teacher",
         "sys-cloud"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-assessment.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-assessment.flutter.BDM",
       "sha256": "d05dcd7c40c23a4923cd8eceb75fc6206b9b448e458386999566c146fb00be4c",
       "sizeBytes": 766619,
       "rawEvcBytes": 766566
@@ -315,7 +315,7 @@
       "description": "Classroom random picker, dice, noise meter, and spotlight tools.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -328,7 +328,7 @@
       "permissions": [
         "kv"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-board-tools.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-board-tools.flutter.BDM",
       "sha256": "921b1d34d0286f5419342cacf9564a7258a9ae4712e0b8194ba8e5a83315f342",
       "sizeBytes": 766639,
       "rawEvcBytes": 766586
@@ -340,7 +340,7 @@
       "description": "Giant classroom clock, period countdown, and timer.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -353,7 +353,7 @@
       "permissions": [
         "sys-scheduler"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-clock.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-clock.flutter.BDM",
       "sha256": "a0f0ef209857823ea65a35908dd9fc9edbe5d9e1b4d70f8f5bf4f6623b89de43",
       "sizeBytes": 766555,
       "rawEvcBytes": 766502
@@ -365,7 +365,7 @@
       "description": "Google Drive & Passkey/QR classroom file hub.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -380,7 +380,7 @@
         "sys-auth",
         "sys-files"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-cloud.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-cloud.flutter.BDM",
       "sha256": "6ba63e746ad116c3276b43c050c87446bfe6a00a0e8da5661b5e7ae5e8dfff9d",
       "sizeBytes": 766581,
       "rawEvcBytes": 766528
@@ -392,7 +392,7 @@
       "description": "NEIS daily/monthly school meal viewer with allergy badges.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -405,7 +405,7 @@
       "permissions": [
         "sys-neis"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-meal.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-meal.flutter.BDM",
       "sha256": "fcb5b5ee0ba3eaa9de602f138b7387e9bd29bee95382e316be5014a8e69e7efc",
       "sizeBytes": 766547,
       "rawEvcBytes": 766494
@@ -417,7 +417,7 @@
       "description": "Boardest Pen & Split Whiteboard powered by Root NativePenEngine and sys-pen-tools.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -431,7 +431,7 @@
         "sys-pen-tools",
         "sys-files"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-pendock.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-pendock.flutter.BDM",
       "sha256": "4545e6ad0a3537fe2043a147d9f81761c87eaf975f86947a32daf13a529af939",
       "sizeBytes": 766609,
       "rawEvcBytes": 766556
@@ -443,7 +443,7 @@
       "description": "Boardest TBP (.bstTBP) smart textbook viewer with 1536px zoom factor, DOM page-change dHash detector, and transparent pen overlay.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -459,7 +459,7 @@
         "sys-files",
         "sys-cloud"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-tbp.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-tbp.flutter.BDM",
       "sha256": "9751d8e00db5017a27f623b4cb1ab99998f4d45f8802586c8f79531520a5a83a",
       "sizeBytes": 767615,
       "rawEvcBytes": 767562
@@ -471,7 +471,7 @@
       "description": "Teacher-mode exclusive control panel for notices, meal-call, messaging, and classroom broadcast.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -485,7 +485,7 @@
         "sys-auth",
         "sys-cloud"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-teacher-hub.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-teacher-hub.flutter.BDM",
       "sha256": "22569a1abc17cfeafeea2e25a6833f811bbc02008d9624a7334cb5ff52dfd6a4",
       "sizeBytes": 766655,
       "rawEvcBytes": 766602
@@ -497,7 +497,7 @@
       "description": "Comcigan & NEIS real-time classroom and teacher timetable.",
       "version": "2.0.0",
       "tier": "first",
-      "format": "bdec",
+      "format": "flutter.BDM",
       "encrypted": true,
       "required": false,
       "modes": [
@@ -511,7 +511,7 @@
         "sys-timetable",
         "sys-scheduler"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-timetable.bdec",
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/first/mod-timetable.flutter.BDM",
       "sha256": "373b99e035375a6e03cf2cc8eea17d019629e1cbc487ebc2a4d956bb898f10af",
       "sizeBytes": 766603,
       "rawEvcBytes": 766550
@@ -522,7 +522,7 @@
       "description": "Sandboxed HTML5 PDF & Canvas viewer running on sys-webview with minimal BodockSDK.",
       "version": "1.0.0",
       "tier": "second",
-      "format": "html",
+      "format": "web.BDM",
       "encrypted": false,
       "required": false,
       "modes": [
@@ -532,9 +532,9 @@
       "permissions": [
         "sdk.basic"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/pdf-pen/index.html",
-      "sha256": "fea8c7e6c71b9ecd310c01f2967b822f60239f07e621cc4f3bb2916959bd0f0c",
-      "sizeBytes": 640
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/pdf-pen.web.BDM",
+      "sha256": "69f5a82bedf5374709091d1b9a6f283bcb256106a0bd8ffe50dd73f80383b0e7",
+      "sizeBytes": 1196
     },
     {
       "id": "timer-web",
@@ -542,7 +542,7 @@
       "description": "Community Second-Party HTML timer running in sys-webview sandbox.",
       "version": "1.0.0",
       "tier": "second",
-      "format": "html",
+      "format": "web.BDM",
       "encrypted": false,
       "required": false,
       "modes": [
@@ -552,9 +552,9 @@
       "permissions": [
         "sdk.basic"
       ],
-      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/timer-web/index.html",
-      "sha256": "042d6cbf5e86203f6057219ddeb3156eb875534aff4e080716c89ac9300895a5",
-      "sizeBytes": 480
+      "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/timer-web.web.BDM",
+      "sha256": "9aa71a17979078ef8ad4dc645d2be9af8df95b9db4688db6ca33a629ba2bfae1",
+      "sizeBytes": 1028
     }
   ]
 }
