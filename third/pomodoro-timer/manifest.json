@@ -1,0 +1,38 @@
+{
+  "id": "pomodoro-timer",
+  "name": "포모도로 교실 타이머",
+  "version": "2.0.0",
+  "tier": "third",
+  "format": "web.BDM",
+  "category": "classroom",
+  "description": "BodockSDK v2.0.0 기반 집중/휴식 교실 포모도로 타이머 + 홈 화면 위젯",
+  "entry": "index.html",
+  "icon": "timer",
+  "accentColor": "#3B82F6",
+  "permissions": [
+    "storage",
+    "theme",
+    "toast"
+  ],
+  "modes": [
+    "classroom",
+    "teacher",
+    "student"
+  ],
+  "developer": {
+    "name": "Bo-dock Community",
+    "github": "@hiJiwho"
+  },
+  "presentation": "modal",
+  "widget": {
+    "enabled": true,
+    "entry": "widget.html",
+    "defaultSpanX": 2,
+    "defaultSpanY": 1,
+    "minSpanX": 1,
+    "minSpanY": 1,
+    "maxSpanX": 4,
+    "maxSpanY": 2,
+    "refreshSec": 0
+  }
+}

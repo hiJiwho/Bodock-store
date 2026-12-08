@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포모도로 타이머 위젯</title>
+  <script>
+    window.__BODOCK_MODULE_ID__ = 'pomodoro-timer';
+    window.__BODOCK_WIDGET_MODE__ = true;
+  </script>
+  <script src="./bodock-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #111726, #192236);
+      color: #F8FAFC;
+      font-family: Pretendard, system-ui, sans-serif;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .title { font-size: 12px; font-weight: 700; color: #22D3EE; }
+    .time { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .meta { font-size: 11px; color: #94A3B8; }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="title">포모도로 타이머</div>
+    <div class="time">25:00</div>
+    <div class="meta" id="meta">완료 세션: 0</div>
+  </div>
+  <script>
+    (async function () {
+      const sdk = window.BodockSDK;
+      const done = Number((await sdk.storage.get('completed_sessions')) || 0);
+      const size = sdk.widget.getSize();
+      document.getElementById('meta').textContent = `완료 세션: ${done} · ${size.spanX}x${size.spanY}`;
+      sdk.widget.onResize((next) => {
+        document.getElementById('meta').textContent = `완료 세션: ${done} · ${next.spanX}x${next.spanY}`;
+      });
+      document.body.addEventListener('click', () => sdk.widget.openApp({ from: 'widget' }));
+    })();
+  </script>
+</body>
+</html>

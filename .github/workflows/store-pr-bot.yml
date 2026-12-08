@@ -1,4 +1,4 @@
-name: Bo-dock Store PR Review & Auto-Merge Bot
+name: Bo-dock Store 4-Tier PR Review & Auto-Merge Bot
 
 on:
   pull_request_target:
@@ -17,13 +17,17 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: Validate Second-Party Module PR & Decide Auto-Merge
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate 4-Tier Module PR & Triage
         id: check
         uses: actions/github-script@v7
         with:
           script: |
-            const fs = require('fs');
-            const path = require('path');
+            const { execFileSync } = require('node:child_process');
             const pr = context.payload.pull_request;
             const author = pr.user.login;
             const isMaintainer = author.toLowerCase() === 'hijiwho';
@@ -33,119 +37,56 @@ jobs:
               repo: context.repo.repo,
               pull_number: pr.number,
             });
+            const changedList = files.map((f) => f.filename).join(',');
 
-            const errors = [];
-            const systemApiPermissions = [];
-            const SAFE_PERMS = new Set(['storage', 'theme', 'toast']);
-            const ALLOWED_ROLES = new Set(['teacher', 'student', 'class']);
-            const touchedModules = new Set();
+            const args = ['scripts/validate_pr.mjs', '--json', '--files', changedList];
+            if (isMaintainer) args.push('--maintainer');
 
-            for (const f of files) {
-              if (!isMaintainer) {
-                if (!f.filename.startsWith('modules/')) {
-                  errors.push(`외부 PR은 \`modules/<모듈ID>/\` 경로만 수정할 수 있습니다: \`${f.filename}\``);
-                  continue;
-                }
-              }
-              if (f.filename.startsWith('modules/')) {
-                const parts = f.filename.split('/');
-                if (parts.length >= 2) touchedModules.add(parts[1]);
+            let result;
+            try {
+              const stdout = execFileSync('node', args, { encoding: 'utf8' });
+              result = JSON.parse(stdout);
+            } catch (err) {
+              const out = (err.stdout || '').toString().trim();
+              if (out) {
+                result = JSON.parse(out);
+              } else {
+                throw err;
               }
             }
 
-            if (touchedModules.size === 0 && !isMaintainer) {
-              errors.push('최소 1개 이상의 모듈 폴더(`modules/<id>/manifest.json`)를 포함해야 합니다.');
-            }
-
-            for (const modId of touchedModules) {
-              const manifestPath = path.join('modules', modId, 'manifest.json');
-              if (!fs.existsSync(manifestPath)) {
-                errors.push(`\`${manifestPath}\` 파일이 없습니다.`);
-                continue;
-              }
-              let manifest;
-              try {
-                manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-              } catch (e) {
-                errors.push(`\`${manifestPath}\` JSON 파싱 실패: ${e.message}`);
-                continue;
-              }
-
-              if (manifest.id !== modId) {
-                errors.push(`폴더명(\`${modId}\`)과 manifest.id(\`${manifest.id}\`)가 일치해야 합니다.`);
-              }
-              if (!manifest.name || !manifest.version) {
-                errors.push(`\`${manifestPath}\`에 \`name\`과 \`version\`이 필수입니다.`);
-              }
-
-              if (!isMaintainer) {
-                if (manifest.layer !== 'secondmod') {
-                  errors.push(`외부 PR은 \`"layer": "secondmod"\`만 허용됩니다 (현재: \`${manifest.layer}\`).`);
-                }
-                if (manifest.required === true) {
-                  errors.push('외부 PR에서는 `"required": true`를 설정할 수 없습니다.');
-                }
-              }
-
-              if (manifest.layer === 'secondmod') {
-                const roles = manifest.roles;
-                const hasValidRoles =
-                  Array.isArray(roles) &&
-                  roles.length > 0 &&
-                  roles.every((r) => typeof r === 'string' && ALLOWED_ROLES.has(r));
-                if (!hasValidRoles) {
-                  errors.push(`\`${modId}\`: "roles" 필드에 "teacher", "student", "class" 중 최소 1개 이상을 반드시 선택해야 합니다. 미선택 시 자동 반려됩니다.`);
-                }
-
-                const hasUrl = typeof manifest.url === 'string' && manifest.url.startsWith('https://');
-                const entryFile = path.join('modules', modId, manifest.entry || 'index.html');
-                const hasHtml = fs.existsSync(entryFile);
-                if (!hasUrl && !hasHtml) {
-                  errors.push(`\`${modId}\`: \`"url": "https://..."\` 또는 HTML 파일(\`${entryFile}\`) 중 하나가 있어야 합니다.`);
-                }
-              }
-
-              const perms = Array.isArray(manifest.permissions) ? manifest.permissions : [];
-              for (const p of perms) {
-                if (!SAFE_PERMS.has(p)) {
-                  systemApiPermissions.push(`${modId}: ${p}`);
-                }
-              }
-            }
-
-            if (errors.length > 0) {
+            if (result.decision === 'reject') {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: pr.number,
-                body: `### ❌ Bo-dock Store PR 자동 검증 실패\n\n${errors.map(e => `- ${e}`).join('\n')}\n\n수정 후 다시 푸시해 주세요!`,
+                body: `### ❌ Bo-dock Store 4-Tier PR 자동 검증 실패\n\n${result.errors.map((e) => `- ${e}`).join('\n')}\n\n수정 후 다시 푸시해 주세요!`,
               });
-              core.setFailed('PR validation failed');
+              core.setFailed('4-Tier PR validation failed');
               return;
             }
 
-            if (systemApiPermissions.length > 0 && !isMaintainer) {
+            if (result.decision === 'review') {
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: pr.number,
-                labels: ['needs-maintainer-review'],
+                labels: result.labels.length ? result.labels : ['needs-maintainer-review'],
               });
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: pr.number,
-                body: `### 🔒 시스템 API 권한 수동 검수 대기\n\nJSON 스키마는 통과했으나, 아래 시스템 API 권한이 포함되어 있어 @hiJiwho 수동 검수가 필요합니다:\n\n${systemApiPermissions.map(p => `- \`${p}\``).join('\n')}`,
+                body: `### 🔒 관리자 수동 검수 대기 (\`needs-maintainer-review\`)\n\n스키마 검증은 통과했으나 아래 사유로 @hiJiwho 수동 검수가 필요합니다:\n\n${result.reviewReasons.map((r) => `- ${r}`).join('\n')}`,
               });
               return;
             }
 
-            // Zero system API permissions -> Auto-approve & Auto-merge!
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: pr.number,
-              body: `### ✅ Bo-dock Store 자동 검증 통과!\n\n시스템 API 권한 요청이 없는 안전한 \`secondmod\`로 확인되어 **자동 머지**합니다. 잠시 후 GitHub Pages 스토어에 자동 반영됩니다!`,
+              body: `### ✅ Bo-dock Store 4-Tier 자동 검증 통과!\n\n안전한 로컬 권한만 사용하는 Tier-3 (\`.web.BDM\`) 모듈로 확인되어 **자동 머지**합니다. 잠시 후 스토어 \`registry.json\`에 자동 반영됩니다!`,
             });
             await github.rest.pulls.merge({
               owner: context.repo.owner,
