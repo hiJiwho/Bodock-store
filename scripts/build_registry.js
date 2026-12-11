@@ -175,9 +175,10 @@ function scanTier(cfg, prevIndex) {
     const { sha256, sizeBytes } = sha256File(filePath);
     const format = detectFormatFromFile(entry.name, cfg.format);
 
+    const hasWidgetsArr = Array.isArray(prev.widgets) && prev.widgets.length > 0;
     const hasWidget = cfg.tier === 'system'
       ? false
-      : Boolean(prev.hasWidget || (prev.widget && prev.widget.enabled === true));
+      : Boolean(prev.hasWidget || (prev.widget && prev.widget.enabled === true) || hasWidgetsArr);
 
     const item = {
       id,
@@ -195,6 +196,7 @@ function scanTier(cfg, prevIndex) {
       ...(typeof prev.hasBoot === 'boolean' ? { hasBoot: prev.hasBoot } : {}),
       hasWidget,
       ...(hasWidget && prev.widget ? { widget: prev.widget } : {}),
+      ...(hasWidget && hasWidgetsArr ? { widgets: prev.widgets } : {}),
       permissions: Array.isArray(prev.permissions) ? prev.permissions : [],
       url: `${RAW_BASE}/${cfg.tier}/${entry.name}`,
       sha256,

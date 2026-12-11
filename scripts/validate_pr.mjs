@@ -82,7 +82,7 @@ function validateWidgetSpec(manifest, modDir, errors, label) {
       if (w.refreshSec !== undefined && (typeof w.refreshSec !== 'number' || w.refreshSec < 0)) {
         errors.push(`${label}: "widget.refreshSec" must be a non-negative number.`);
       }
-      if (w.enabled === true && typeof w.entry === 'string' && w.entry.trim().length > 0 && modDir) {
+      if (manifest.tier === 'third' && w.enabled === true && typeof w.entry === 'string' && w.entry.trim().length > 0 && modDir) {
         const wFileOnly = w.entry.split('?')[0];
         const entryPath = path.join(modDir, wFileOnly);
         if (!fs.existsSync(entryPath)) {
@@ -117,7 +117,7 @@ function validateWidgetSpec(manifest, modDir, errors, label) {
             errors.push(`${label}: Widget \`${item.id || '?'}\` "${field}" must be an integer between 1 and 6.`);
           }
         }
-        if (typeof item.entry === 'string' && item.entry.trim().length > 0 && modDir) {
+        if (manifest.tier === 'third' && typeof item.entry === 'string' && item.entry.trim().length > 0 && modDir) {
           const wFileOnly = item.entry.split('?')[0];
           const entryPath = path.join(modDir, wFileOnly);
           if (!fs.existsSync(entryPath)) {
