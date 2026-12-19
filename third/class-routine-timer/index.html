@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>수업 루틴 타이머 (집중·활동·정리)</title>
+  <script>
+    window.__BODOCK_MODULE_ID__ = 'class-routine-timer';
+  </script>
+  <script src="./bodock-sdk.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stage-label {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .stage-count {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .stage-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.done {
+      opacity: 0.6;
+      text-decoration: line-through;
+    }
+
+    .timer-display {
+      text-align: center;
+      font-size: clamp(56px, 14vw, 84px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      margin: 12px 0 18px;
+      color: var(--text);
+    }
+
+    .status-text {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s linear;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .editor-body {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: 1fr 84px 44px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .row-del {
+      padding: 10px 0;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .editor-actions button {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="header">
+        <div class="stage-label" id="stageLabel">1단계 · 생각 열기</div>
+        <div class="stage-count" id="stageCount">1 / 3</div>
+      </div>
+
+      <div class="stage-pills" id="stagePills"></div>
+
+      <div class="timer-display" id="timerDisplay">05:00</div>
+      <div class="status-text" id="statusText">대기 중</div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="toggleBtn" type="button">시작</button>
+        <button id="nextBtn" type="button">다음 단계</button>
+        <button id="resetBtn" type="button">초기화</button>
+      </div>
+    </section>
+
+    <details id="editorDetails">
+      <summary>
+        <span>단계 편집</span>
+        <span class="summary-hint">이름 · 분 수정 / 추가 · 삭제</span>
+      </summary>
+      <div class="editor-body">
+        <div id="editorList"></div>
+        <div class="editor-actions">
+          <button id="addStageBtn" type="button">+ 단계 추가</button>
+          <button class="primary" id="saveRoutineBtn" type="button">저장</button>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (async function () {
+      const sdk = window.BodockSDK;
+      const DEFAULT_ROUTINE = [
+        { name: '생각 열기', min: 5 },
+        { name: '활동', min: 20 },
+        { name: '정리', min: 3 }
+      ];
+
+      let routine = DEFAULT_ROUTINE.map((s) => ({ ...s }));
+      let state = {
+        stageIndex: 0,
+        remaining: DEFAULT_ROUTINE[0].min * 60,
+        running: false,
+        savedAt: Date.now()
+      };
+      let tickTimer = null;
+
+      const stageLabelEl = document.getElementById('stageLabel');
+      const stageCountEl = document.getElementById('stageCount');
+      const stagePillsEl = document.getElementById('stagePills');
+      const timerDisplayEl = document.getElementById('timerDisplay');
+      const statusTextEl = document.getElementById('statusText');
+      const progressBarEl = document.getElementById('progressBar');
+      const toggleBtn = document.getElementById('toggleBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const editorListEl = document.getElementById('editorList');
+      const addStageBtn = document.getElementById('addStageBtn');
+      const saveRoutineBtn = document.getElementById('saveRoutineBtn');
+
+      function normalizeRoutine(raw) {
+        let parsed = raw;
+        if (typeof parsed === 'string') {
+          try {
+            parsed = JSON.parse(parsed);
+          } catch (_) {
+            parsed = null;
+          }
+        }
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          return DEFAULT_ROUTINE.map((s) => ({ ...s }));
+        }
+        const cleaned = parsed
+          .map((item, idx) => {
+            const name = item && typeof item.name === 'string' && item.name.trim()
+              ? item.name.trim()
+              : `${idx + 1}단계`;
+            const min = Math.max(1, Math.min(180, Math.round(Number(item && item.min) || 1)));
+            return { name, min };
+          });
+        return cleaned.length > 0 ? cleaned : DEFAULT_ROUTINE.map((s) => ({ ...s }));
+      }
+
+      function formatTime(sec) {
+        const clamped = Math.max(0, Math.floor(sec));
+        const m = Math.floor(clamped / 60);
+        const s = clamped % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 3-tone chime
+          const now = ctx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.18 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 0.38);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.18);
+            osc.stop(now + idx * 0.18 + 0.4);
+          });
+        } catch (_) {}
+      }
+
+      async function applyTheme() {
+        try {
+          const theme = await sdk.theme.get();
+          if (!theme || typeof theme !== 'object') return;
+          const root = document.documentElement.style;
+          if (theme.backgroundColor) root.setProperty('--bg', theme.backgroundColor);
+          if (theme.surfaceColor) root.setProperty('--surface', theme.surfaceColor);
+          if (theme.cardColor) root.setProperty('--card', theme.cardColor);
+          if (theme.textColor) root.setProperty('--text', theme.textColor);
+          if (theme.mutedTextColor) root.setProperty('--muted', theme.mutedTextColor);
+          if (theme.borderColor) root.setProperty('--border', theme.borderColor);
+        } catch (_) {}
+      }
+
+      async function persistRoutine() {
+        await sdk.storage.set('routine', JSON.stringify(routine));
+      }
+
+      async function persistState() {
+        state.savedAt = Date.now();
+        await sdk.storage.set('routine_state', {
+          stageIndex: state.stageIndex,
+          remaining: state.remaining,
+          running: state.running,
+          savedAt: state.savedAt
+        });
+      }
+
+      function renderPills() {
+        stagePillsEl.innerHTML = '';
+        routine.forEach((stage, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (idx === state.stageIndex ? ' active' : idx < state.stageIndex ? ' done' : '');
+          btn.textContent = `${idx + 1}. ${stage.name} (${stage.min}분)`;
+          btn.addEventListener('click', async () => {
+            state.stageIndex = idx;
+            state.remaining = routine[idx].min * 60;
+            state.running = false;
+            stopTicker();
+            await persistState();
+            render();
+          });
+          stagePillsEl.appendChild(btn);
+        });
+      }
+
+      function render() {
+        const current = routine[state.stageIndex] || routine[0];
+        const totalSec = Math.max(1, current.min * 60);
+        const elapsed = Math.max(0, totalSec - state.remaining);
+        const pct = Math.min(100, Math.max(0, (elapsed / totalSec) * 100));
+
+        stageLabelEl.textContent = `${state.stageIndex + 1}단계 · ${current.name}`;
+        stageCountEl.textContent = `${state.stageIndex + 1} / ${routine.length}`;
+        timerDisplayEl.textContent = formatTime(state.remaining);
+        progressBarEl.style.width = `${pct.toFixed(1)}%`;
+        toggleBtn.textContent = state.running ? '일시정지' : '시작';
+        statusTextEl.textContent = state.running
+          ? '진행 중'
+          : state.remaining === 0
+            ? '단계 완료'
+            : state.remaining < totalSec
+              ? '일시정지됨'
+              : '대기 중';
+
+        renderPills();
+      }
+
+      function renderEditor() {
+        editorListEl.innerHTML = '';
+        routine.forEach((stage, idx) => {
+          const row = document.createElement('div');
+          row.className = 'stage-row';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.placeholder = '단계 이름';
+          nameInput.value = stage.name;
+          nameInput.dataset.field = 'name';
+
+          const minInput = document.createElement('input');
+          minInput.type = 'number';
+          minInput.min = '1';
+          minInput.max = '180';
+          minInput.value = String(stage.min);
+          minInput.dataset.field = 'min';
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'danger row-del';
+          delBtn.textContent = '✕';
+          delBtn.title = '단계 삭제';
+          delBtn.addEventListener('click', () => {
+            if (editorListEl.children.length <= 1) {
+              sdk.toast.show('최소 1개 이상의 단계가 필요합니다.');
+              return;
+            }
+            row.remove();
+          });
+
+          row.appendChild(nameInput);
+          row.appendChild(minInput);
+          row.appendChild(delBtn);
+          editorListEl.appendChild(row);
+        });
+      }
+
+      function stopTicker() {
+        if (tickTimer) {
+          clearInterval(tickTimer);
+          tickTimer = null;
+        }
+      }
+
+      async function handleStageFinished() {
+        const finishedStage = routine[state.stageIndex];
+        playChime();
+        if (state.stageIndex + 1 < routine.length) {
+          const nextStage = routine[state.stageIndex + 1];
+          state.stageIndex += 1;
+          state.remaining = nextStage.min * 60;
+          state.running = false;
+          stopTicker();
+          await persistState();
+          render();
+          await sdk.toast.show(`"${finishedStage.name}" 종료! 다음 단계: ${nextStage.name}`);
+        } else {
+          state.remaining = 0;
+          state.running = false;
+          stopTicker();
+          await persistState();
+          render();
+          await sdk.toast.show('모든 수업 루틴 단계가 완료되었습니다!');
+        }
+      }
+
+      function startTicker() {
+        stopTicker();
+        tickTimer = setInterval(async () => {
+          if (!state.running) return;
+          if (state.remaining > 1) {
+            state.remaining -= 1;
+            await persistState();
+            render();
+          } else {
+            state.remaining = 0;
+            render();
+            await handleStageFinished();
+          }
+        }, 1000);
+      }
+
+      toggleBtn.addEventListener('click', async () => {
+        if (state.running) {
+          state.running = false;
+          stopTicker();
+        } else {
+          if (state.remaining <= 0) {
+            state.remaining = routine[state.stageIndex].min * 60;
+          }
+          state.running = true;
+          startTicker();
+        }
+        await persistState();
+        render();
+      });
+
+      nextBtn.addEventListener('click', async () => {
+        stopTicker();
+        state.running = false;
+        if (state.stageIndex + 1 < routine.length) {
+          state.stageIndex += 1;
+        } else {
+          state.stageIndex = 0;
+        }
+        state.remaining = routine[state.stageIndex].min * 60;
+        await persistState();
+        render();
+        await sdk.toast.show(`${state.stageIndex + 1}단계 · ${routine[state.stageIndex].name} 준비`);
+      });
+
+      resetBtn.addEventListener('click', async () => {
+        stopTicker();
+        state.stageIndex = 0;
+        state.remaining = routine[0].min * 60;
+        state.running = false;
+        await persistState();
+        render();
+        await sdk.toast.show('루틴 타이머를 초기화했습니다.');
+      });
+
+      addStageBtn.addEventListener('click', () => {
+        const count = editorListEl.children.length + 1;
+        const row = document.createElement('div');
+        row.className = 'stage-row';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.placeholder = '단계 이름';
+        nameInput.value = `단계 ${count}`;
+        nameInput.dataset.field = 'name';
+
+        const minInput = document.createElement('input');
+        minInput.type = 'number';
+        minInput.min = '1';
+        minInput.max = '180';
+        minInput.value = '5';
+        minInput.dataset.field = 'min';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'danger row-del';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          if (editorListEl.children.length <= 1) {
+            sdk.toast.show('최소 1개 이상의 단계가 필요합니다.');
+            return;
+          }
+          row.remove();
+        });
+
+        row.appendChild(nameInput);
+        row.appendChild(minInput);
+        row.appendChild(delBtn);
+        editorListEl.appendChild(row);
+      });
+
+      saveRoutineBtn.addEventListener('click', async () => {
+        const rows = Array.from(editorListEl.querySelectorAll('.stage-row'));
+        const nextRoutine = rows.map((row, idx) => {
+          const nameVal = row.querySelector('input[data-field="name"]').value.trim() || `${idx + 1}단계`;
+          const minVal = Math.max(1, Math.min(180, Math.round(Number(row.querySelector('input[data-field="min"]').value) || 1)));
+          return { name: nameVal, min: minVal };
+        });
+        if (nextRoutine.length === 0) return;
+
+        routine = nextRoutine;
+        stopTicker();
+        state.stageIndex = 0;
+        state.remaining = routine[0].min * 60;
+        state.running = false;
+        await persistRoutine();
+        await persistState();
+        renderEditor();
+        render();
+        await sdk.toast.show('수업 루틴 단계를 저장했습니다.');
+      });
+
+      // Initialize
+      await applyTheme();
+
+      const savedRoutine = await sdk.storage.get('routine');
+      routine = normalizeRoutine(savedRoutine);
+
+      const savedState = await sdk.storage.get('routine_state');
+      if (savedState && typeof savedState === 'object') {
+        const idx = Math.max(0, Math.min(routine.length - 1, Math.floor(Number(savedState.stageIndex) || 0)));
+        let remaining = Number(savedState.remaining);
+        if (!Number.isFinite(remaining) || remaining < 0) {
+          remaining = routine[idx].min * 60;
+        }
+        let running = Boolean(savedState.running);
+        const savedAt = Number(savedState.savedAt) || Date.now();
+        if (running) {
+          const elapsedSec = Math.max(0, Math.floor((Date.now() - savedAt) / 1000));
+          remaining = Math.max(0, remaining - elapsedSec);
+          if (remaining === 0) {
+            running = false;
+          }
+        }
+        state = { stageIndex: idx, remaining, running, savedAt: Date.now() };
+      } else {
+        state = {
+          stageIndex: 0,
+          remaining: routine[0].min * 60,
+          running: false,
+          savedAt: Date.now()
+        };
+      }
+
+      await persistRoutine();
+      await persistState();
+      renderEditor();
+      render();
+      if (state.running) {
+        startTicker();
+      }
+    })();
+  </script>
+</body>
+</html>

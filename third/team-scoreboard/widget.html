@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모둠 점수판 위젯</title>
+  <script>
+    window.__BODOCK_MODULE_ID__ = 'team-scoreboard';
+    window.__BODOCK_WIDGET_MODE__ = true;
+  </script>
+  <script src="./bodock-sdk.js"></script>
+  <style>
+    :root {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .row.first {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rank {
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    .row.first .rank {
+      color: var(--accent);
+    }
+
+    .name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score {
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    body.compact .row {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">
+    <span>🏆 모둠 순위 TOP 3</span>
+  </div>
+  <div class="list" id="rankList"></div>
+
+  <script>
+    (async function () {
+      const sdk = window.BodockSDK;
+      const DEFAULT_TEAMS = [
+        { name: '1모둠', score: 0 },
+        { name: '2모둠', score: 0 },
+        { name: '3모둠', score: 0 },
+        { name: '4모둠', score: 0 }
+      ];
+
+      const rankListEl = document.getElementById('rankList');
+
+      function applySize(size) {
+        if (!size) return;
+        const isCompact = size.sizeClass === 'micro' || (size.spanX <= 1 && size.spanY <= 1);
+        document.body.classList.toggle('compact', isCompact);
+      }
+
+      async function applyTheme() {
+        try {
+          const theme = await sdk.theme.get();
+          if (!theme || typeof theme !== 'object') return;
+          const root = document.documentElement.style;
+          if (theme.surfaceColor || theme.backgroundColor) {
+            root.setProperty('--bg', theme.surfaceColor || theme.backgroundColor);
+          }
+          if (theme.cardColor) root.setProperty('--card', theme.cardColor);
+          if (theme.textColor) root.setProperty('--text', theme.textColor);
+          if (theme.mutedTextColor) root.setProperty('--muted', theme.mutedTextColor);
+        } catch (_) {}
+      }
+
+      async function refresh() {
+        const saved = await sdk.storage.get('teams');
+        const teams = Array.isArray(saved) && saved.length > 0
+          ? saved.map((t, idx) => ({
+              name: t && typeof t.name === 'string' && t.name.trim() ? t.name.trim() : `${idx + 1}모둠`,
+              score: Math.max(0, Math.floor(Number(t && t.score) || 0))
+            }))
+          : DEFAULT_TEAMS;
+
+        const top3 = teams
+          .slice()
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3);
+
+        rankListEl.innerHTML = '';
+        top3.forEach((team, idx) => {
+          const row = document.createElement('div');
+          row.className = 'row' + (idx === 0 && team.score > 0 ? ' first' : '');
+
+          const left = document.createElement('div');
+          left.className = 'left';
+
+          const rank = document.createElement('span');
+          rank.className = 'rank';
+          rank.textContent = idx === 0 && team.score > 0 ? '👑' : `${idx + 1}`;
+
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = team.name;
+
+          const score = document.createElement('span');
+          score.className = 'score';
+          score.textContent = `${team.score}점`;
+
+          left.appendChild(rank);
+          left.appendChild(name);
+          row.appendChild(left);
+          row.appendChild(score);
+          rankListEl.appendChild(row);
+        });
+      }
+
+      await applyTheme();
+      applySize(sdk.widget.getSize());
+      sdk.widget.onResize((next) => applySize(next));
+      document.body.addEventListener('click', () => sdk.widget.openApp({ from: 'widget' }));
+
+      await refresh();
+      setInterval(refresh, 2000);
+    })();
+  </script>
+</body>
+</html>

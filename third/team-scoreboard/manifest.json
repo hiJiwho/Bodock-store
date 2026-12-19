@@ -1,0 +1,37 @@
+{
+  "id": "team-scoreboard",
+  "name": "모둠 점수판 & 보상 보드",
+  "version": "1.0.0",
+  "tier": "third",
+  "format": "web.BDM",
+  "category": "classroom",
+  "description": "모둠별 점수 가감, 1위 왕관 강조, 최근 점수 기록을 지원하는 교실 모둠 점수판과 홈 화면 위젯입니다.",
+  "entry": "index.html",
+  "icon": "scoreboard",
+  "accentColor": "#F59E0B",
+  "permissions": [
+    "storage",
+    "theme",
+    "toast"
+  ],
+  "modes": [
+    "classroom",
+    "teacher"
+  ],
+  "developer": {
+    "name": "Bo-dock Community",
+    "github": "@hiJiwho"
+  },
+  "presentation": "modal",
+  "widget": {
+    "enabled": true,
+    "entry": "widget.html",
+    "defaultSpanX": 2,
+    "defaultSpanY": 2,
+    "minSpanX": 1,
+    "minSpanY": 1,
+    "maxSpanX": 4,
+    "maxSpanY": 4,
+    "refreshSec": 0
+  }
+}

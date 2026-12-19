@@ -1,0 +1,37 @@
+{
+  "id": "class-routine-timer",
+  "name": "수업 루틴 타이머 (집중·활동·정리)",
+  "version": "1.0.0",
+  "tier": "third",
+  "format": "web.BDM",
+  "category": "classroom",
+  "description": "생각 열기·활동·정리 등 수업 단계를 순차적으로 진행하는 교실 루틴 타이머와 홈 화면 위젯입니다.",
+  "entry": "index.html",
+  "icon": "timer",
+  "accentColor": "#22C55E",
+  "permissions": [
+    "storage",
+    "theme",
+    "toast"
+  ],
+  "modes": [
+    "classroom",
+    "teacher"
+  ],
+  "developer": {
+    "name": "Bo-dock Community",
+    "github": "@hiJiwho"
+  },
+  "presentation": "modal",
+  "widget": {
+    "enabled": true,
+    "entry": "widget.html",
+    "defaultSpanX": 2,
+    "defaultSpanY": 1,
+    "minSpanX": 1,
+    "minSpanY": 1,
+    "maxSpanX": 4,
+    "maxSpanY": 2,
+    "refreshSec": 1
+  }
+}
