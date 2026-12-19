@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모둠 점수판 & 보상 보드</title>
+  <script>
+    window.__BODOCK_MODULE_ID__ = 'team-scoreboard';
+  </script>
+  <script src="./bodock-sdk.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --positive: #22c55e;
+      --negative: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #1f1300;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .team-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .team-card.leader {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      background: linear-gradient(180deg, var(--accent-soft), var(--surface) 45%);
+    }
+
+    .team-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crown {
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .team-name {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 5px 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .team-name:hover,
+    .team-name:focus {
+      background: var(--card);
+      border-color: var(--border);
+      outline: none;
+    }
+
+    .score {
+      text-align: center;
+      font-size: 46px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      padding: 4px 0;
+    }
+
+    .team-card.leader .score {
+      color: var(--accent);
+    }
+
+    .score-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .score-btns button {
+      padding: 10px 6px;
+      font-size: 14px;
+    }
+
+    .btn-minus {
+      color: var(--negative);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-plus {
+      color: var(--positive);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-bonus {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .history-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--card);
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .empty-history {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title">모둠 점수판 & 보상 보드</div>
+      <div class="toolbar">
+        <button class="primary" id="addTeamBtn" type="button">+ 모둠 추가</button>
+        <button id="resetScoreBtn" type="button">점수 초기화</button>
+        <button id="newBoardBtn" type="button">새 판</button>
+      </div>
+    </header>
+
+    <section class="grid" id="teamGrid"></section>
+
+    <section class="history-panel">
+      <div class="history-title">
+        <span>최근 기록</span>
+        <span id="historyCount">0 / 20</span>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+  </main>
+
+  <script>
+    (async function () {
+      const sdk = window.BodockSDK;
+      const MAX_TEAMS = 12;
+      const MAX_HISTORY = 20;
+
+      function defaultTeams() {
+        return [
+          { name: '1모둠', score: 0 },
+          { name: '2모둠', score: 0 },
+          { name: '3모둠', score: 0 },
+          { name: '4모둠', score: 0 }
+        ];
+      }
+
+      let teams = defaultTeams();
+      let history = [];
+
+      const teamGridEl = document.getElementById('teamGrid');
+      const historyListEl = document.getElementById('historyList');
+      const historyCountEl = document.getElementById('historyCount');
+      const addTeamBtn = document.getElementById('addTeamBtn');
+      const resetScoreBtn = document.getElementById('resetScoreBtn');
+      const newBoardBtn = document.getElementById('newBoardBtn');
+
+      function formatClock(date) {
+        const h = String(date.getHours()).padStart(2, '0');
+        const m = String(date.getMinutes()).padStart(2, '0');
+        const s = String(date.getSeconds()).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      async function applyTheme() {
+        try {
+          const theme = await sdk.theme.get();
+          if (!theme || typeof theme !== 'object') return;
+          const root = document.documentElement.style;
+          if (theme.backgroundColor) root.setProperty('--bg', theme.backgroundColor);
+          if (theme.surfaceColor) root.setProperty('--surface', theme.surfaceColor);
+          if (theme.cardColor) root.setProperty('--card', theme.cardColor);
+          if (theme.textColor) root.setProperty('--text', theme.textColor);
+          if (theme.mutedTextColor) root.setProperty('--muted', theme.mutedTextColor);
+          if (theme.borderColor) root.setProperty('--border', theme.borderColor);
+        } catch (_) {}
+      }
+
+      async function saveAll() {
+        await sdk.storage.set('teams', teams);
+        await sdk.storage.set('history', history);
+      }
+
+      function addHistory(text) {
+        history.unshift({
+          time: formatClock(new Date()),
+          text
+        });
+        if (history.length > MAX_HISTORY) {
+          history = history.slice(0, MAX_HISTORY);
+        }
+      }
+
+      function renderHistory() {
+        historyCountEl.textContent = `${history.length} / ${MAX_HISTORY}`;
+        historyListEl.innerHTML = '';
+        if (history.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'empty-history';
+          li.textContent = '아직 점수 변동 기록이 없습니다.';
+          historyListEl.appendChild(li);
+          return;
+        }
+        history.forEach((entry) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+
+          const textSpan = document.createElement('span');
+          textSpan.textContent = entry.text;
+
+          const timeSpan = document.createElement('span');
+          timeSpan.className = 'history-time';
+          timeSpan.textContent = entry.time;
+
+          li.appendChild(textSpan);
+          li.appendChild(timeSpan);
+          historyListEl.appendChild(li);
+        });
+      }
+
+      function renderTeams() {
+        const maxScore = teams.reduce((acc, t) => Math.max(acc, Number(t.score) || 0), 0);
+        teamGridEl.innerHTML = '';
+
+        teams.forEach((team, idx) => {
+          const isLeader = maxScore > 0 && team.score === maxScore;
+          const card = document.createElement('article');
+          card.className = 'team-card' + (isLeader ? ' leader' : '');
+
+          const head = document.createElement('div');
+          head.className = 'team-head';
+
+          if (isLeader) {
+            const crown = document.createElement('span');
+            crown.className = 'crown';
+            crown.textContent = '👑';
+            head.appendChild(crown);
+          }
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.className = 'team-name';
+          nameInput.value = team.name;
+          nameInput.ariaLabel = `${idx + 1}번째 모둠 이름`;
+          nameInput.addEventListener('change', async () => {
+            const trimmed = nameInput.value.trim();
+            teams[idx].name = trimmed || `${idx + 1}모둠`;
+            nameInput.value = teams[idx].name;
+            await saveAll();
+          });
+
+          head.appendChild(nameInput);
+
+          const scoreEl = document.createElement('div');
+          scoreEl.className = 'score';
+          scoreEl.textContent = String(team.score);
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'score-btns';
+
+          const deltas = [
+            { delta: -1, label: '-1', cls: 'btn-minus' },
+            { delta: 1, label: '+1', cls: 'btn-plus' },
+            { delta: 5, label: '+5', cls: 'btn-bonus' }
+          ];
+
+          deltas.forEach(({ delta, label, cls }) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = cls;
+            btn.textContent = label;
+            btn.addEventListener('click', async () => {
+              teams[idx].score = Math.max(0, (Number(teams[idx].score) || 0) + delta);
+              const sign = delta > 0 ? `+${delta}` : String(delta);
+              addHistory(`${teams[idx].name} ${sign}점 (현재 ${teams[idx].score}점)`);
+              await saveAll();
+              renderTeams();
+              renderHistory();
+            });
+            btnGroup.appendChild(btn);
+          });
+
+          card.appendChild(head);
+          card.appendChild(scoreEl);
+          card.appendChild(btnGroup);
+          teamGridEl.appendChild(card);
+        });
+      }
+
+      addTeamBtn.addEventListener('click', async () => {
+        if (teams.length >= MAX_TEAMS) {
+          await sdk.toast.show(`모둠은 최대 ${MAX_TEAMS}개까지 추가할 수 있습니다.`);
+          return;
+        }
+        const nextNum = teams.length + 1;
+        teams.push({ name: `${nextNum}모둠`, score: 0 });
+        addHistory(`${nextNum}모둠 추가`);
+        await saveAll();
+        renderTeams();
+        renderHistory();
+        await sdk.toast.show(`${nextNum}모둠을 추가했습니다.`);
+      });
+
+      resetScoreBtn.addEventListener('click', async () => {
+        teams = teams.map((t) => ({ name: t.name, score: 0 }));
+        addHistory('모든 모둠 점수 초기화');
+        await saveAll();
+        renderTeams();
+        renderHistory();
+        await sdk.toast.show('모든 모둠 점수를 초기화했습니다.');
+      });
+
+      newBoardBtn.addEventListener('click', async () => {
+        teams = defaultTeams();
+        history = [];
+        addHistory('새 판 시작 (기본 4모둠)');
+        await saveAll();
+        renderTeams();
+        renderHistory();
+        await sdk.toast.show('새 점수판을 시작했습니다.');
+      });
+
+      // Initialize
+      await applyTheme();
+
+      const savedTeams = await sdk.storage.get('teams');
+      if (Array.isArray(savedTeams) && savedTeams.length > 0) {
+        teams = savedTeams.slice(0, MAX_TEAMS).map((t, idx) => ({
+          name: t && typeof t.name === 'string' && t.name.trim() ? t.name.trim() : `${idx + 1}모둠`,
+          score: Math.max(0, Math.floor(Number(t && t.score) || 0))
+        }));
+      }
+
+      const savedHistory = await sdk.storage.get('history');
+      if (Array.isArray(savedHistory)) {
+        history = savedHistory
+          .slice(0, MAX_HISTORY)
+          .filter((h) => h && typeof h.text === 'string')
+          .map((h) => ({
+            time: typeof h.time === 'string' ? h.time : '--:--:--',
+            text: h.text
+          }));
+      }
+
+      await saveAll();
+      renderTeams();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
