@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
- * Bo-dock Store 4-Tier PR Validator (v3)
+ * Bo-dock Store 4-Tier PR Validator (v4)
  *
- * Policy:
- * - tier == "system" or "first": REJECT external PRs (official releases only).
- * - tier == "system" with widget.enabled == true / hasWidget == true: REJECT always.
- * - tier == "second" (external Flutter .flutter.BDM):
- *     REJECT forbidden permissions; ALWAYS require `needs-maintainer-review` (NEVER auto-merge).
- * - tier == "third" (external Web .web.BDM):
- *     REJECT forbidden permissions;
- *     if permissions empty or only safe local (`storage`, `theme`, `toast`) -> ALLOW auto-merge;
- *     if requesting any API permission (`school`, `neis`, `timetable`, `kv`, etc.) -> `needs-maintainer-review`.
+ * Auto-merge / review policy
+ * 1. Author is the store owner (`hiJiwho`):
+ *     auto-merge immediately regardless of tier or permissions.
+ * 2. External PR, only `third` tier (.web.BDM) modules, safe local permissions only
+ *     (`storage`, `theme`, `toast`, or empty) -> auto-merge.
+ * 3. External PR, any `third` tier module requesting API (`school`, `neis`, `timetable`, `kv`, ...)
+ *     or privileged (`auth`, `fs`, `net`, `os.*`, ...) permissions -> `needs-review` (never auto-merge).
+ * 4. External PR, any `second` tier (.flutter.BDM) module or any other non-third tier
+ *     -> `needs-review` (never auto-merge).
+ * Structural/schema violations (broken manifest, invalid path, `required: true` from an external
+ * contributor, system-tier widget, missing Tier-3 entry, ...) -> `reject`.
  */
 
 import fs from 'node:fs';
@@ -19,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 
+export const MAINTAINER_LOGIN = 'hijiwho';
 export const SAFE_LOCAL_PERMISSIONS = new Set(['storage', 'theme', 'toast']);
 const ID_REGEX = /^[a-z0-9][a-z0-9-]{1,63}$/;
 const RESERVED_PREFIXES = ['sys-', 'mod-'];
@@ -129,7 +132,9 @@ function validateWidgetSpec(manifest, modDir, errors, label) {
   }
 }
 
-export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMaintainer = false }) {
+export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMaintainer = false, author = null }) {
+  const normalizedAuthor = typeof author === 'string' ? author.trim() : '';
+  const maintainer = Boolean(isMaintainer) || normalizedAuthor.toLowerCase() === MAINTAINER_LOGIN;
   const errors = [];
   const reviewReasons = [];
   const touchedModules = new Map(); // key: `${tier}/${modId}` -> { tierDir, modId }
@@ -147,12 +152,10 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
     const top = parts[0];
 
     if (top === 'system' || top === 'first') {
-      if (!isMaintainer) {
-        errors.push(`External PRs cannot submit or modify \`${top}/\` tier modules (official releases only): \`${filename}\``);
-        continue;
-      }
       if (parts.length >= 3) {
         touchedModules.set(`${top}/${parts[1]}`, { tierDir: top, modId: parts[1] });
+      } else if (!maintainer) {
+        errors.push(`Invalid file path under \`${top}/\`: \`${filename}\`. Expected \`${top}/<module-id>/...\`.`);
       }
       continue;
     }
@@ -164,18 +167,18 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
         // Standalone packed archive alongside folder is allowed if its folder is also present
         const baseId = parts[1].replace(/\.(web|flutter)\.BDM$/, '');
         touchedModules.set(`${top}/${baseId}`, { tierDir: top, modId: baseId });
-      } else if (!isMaintainer) {
+      } else if (!maintainer) {
         errors.push(`Invalid file path under \`${top}/\`: \`${filename}\`. Expected \`${top}/<module-id>/...\`.`);
       }
       continue;
     }
 
-    if (!isMaintainer) {
+    if (!maintainer) {
       errors.push(`External PRs may only modify files under \`second/<id>/\` or \`third/<id>/\`: \`${filename}\``);
     }
   }
 
-  if (touchedModules.size === 0 && !isMaintainer && errors.length === 0) {
+  if (touchedModules.size === 0 && !maintainer && errors.length === 0) {
     errors.push('PR must include at least one module under `second/<id>/manifest.json` or `third/<id>/manifest.json`.');
   }
 
@@ -230,13 +233,14 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
       errors.push(`${label}: \`manifest.tier\` (\`${tier}\`) must match directory tier (\`${tierDir}\`).`);
     }
 
-    // System & First-party tier rejection for external PRs
-    if ((tier === 'system' || tier === 'first') && !isMaintainer) {
-      errors.push(`${label}: Tier \`${tier}\` modules are official releases only and cannot be submitted via external PRs.`);
-      continue;
+    // Official tiers (system/first): external PRs never auto-merge, always need the maintainer's review
+    if ((tier === 'system' || tier === 'first') && !maintainer) {
+      reviewReasons.push(
+        `${label}: Tier \`${tier}\` 는 공식 티어입니다 — 외부 PR은 자동 머지하지 않으며 @hiJiwho 검수 후에만 머지됩니다.`
+      );
     }
 
-    if (manifest.required === true && !isMaintainer) {
+    if (manifest.required === true && !maintainer) {
       errors.push(`${label}: External PRs cannot set \`"required": true\`.`);
     }
 
@@ -258,28 +262,15 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
     }
 
     if (tier === 'second' || tier === 'third') {
-      const apiPerms = [];
       for (const perm of perms) {
         if (typeof perm !== 'string') {
           errors.push(`${label}: Every permission must be a string.`);
-          continue;
-        }
-        if (isForbiddenPermission(perm)) {
-          errors.push(
-            `${label}: Forbidden privileged permission \`${perm}\` is not allowed for \`${tier}\` tier modules (auth, cloud-core, class-messaging, os.*, sys.* are restricted).`
-          );
-        } else if (!SAFE_LOCAL_PERMISSIONS.has(perm)) {
-          apiPerms.push(perm);
+          break;
         }
       }
 
-      if (tier === 'second') {
-        // Tier 2 (external Flutter .flutter.BDM): ALWAYS require maintainer review, NEVER auto-merge
-        reviewReasons.push(
-          `${label}: Tier-2 Flutter (\`.flutter.BDM\`) modules ALWAYS require maintainer review (auto-merge disabled).`
-        );
-      } else if (tier === 'third') {
-        // Entry / URL / archive check for Tier 3 web modules
+      if (tier === 'third') {
+        // Entry / URL / archive check for Tier 3 web modules (schema, applies to everyone)
         const hasUrl = typeof manifest.url === 'string' && manifest.url.startsWith('https://');
         const entryFile = path.join(modDir, manifest.entry || 'index.html');
         const hasHtml = fs.existsSync(entryFile);
@@ -287,10 +278,36 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
         if (!hasUrl && !hasHtml && !hasPacked) {
           errors.push(`${label}: Tier-3 module must provide \`url\` ("https://..."), an HTML entry (\`${manifest.entry || 'index.html'}\`), or \`third/${modId}.web.BDM\`.`);
         }
+      }
+
+      // The store owner's own PRs bypass tier/permission review (policy rule 1).
+      if (!maintainer) {
+        const apiPerms = [];
+        const forbiddenPerms = [];
+        for (const perm of perms) {
+          if (typeof perm !== 'string') continue;
+          if (isForbiddenPermission(perm)) {
+            forbiddenPerms.push(perm);
+          } else if (!SAFE_LOCAL_PERMISSIONS.has(perm)) {
+            apiPerms.push(perm);
+          }
+        }
+
+        if (tier === 'second') {
+          // Tier 2 (external Flutter .flutter.BDM): ALWAYS require maintainer review, NEVER auto-merge
+          reviewReasons.push(
+            `${label}: Tier-2 Flutter (\`.flutter.BDM\`) 모듈은 항상 @hiJiwho 검수가 필요합니다 (자동 머지 불가).`
+          );
+        }
 
         if (apiPerms.length > 0) {
           reviewReasons.push(
-            `${label}: Requests public API permission(s) [${apiPerms.map((p) => `\`${p}\``).join(', ')}] — requires maintainer review.`
+            `${label}: 공개 API 권한 [${apiPerms.map((p) => `\`${p}\``).join(', ')}] 요청 — 자동 머지 불가, @hiJiwho 검수 필요.`
+          );
+        }
+        if (forbiddenPerms.length > 0) {
+          reviewReasons.push(
+            `${label}: 금지된 특권 권한 [${forbiddenPerms.map((p) => `\`${p}\``).join(', ')}] 요청 — 자동 머지 불가, @hiJiwho 검수 필요.`
           );
         }
       }
@@ -305,35 +322,46 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
     });
   }
 
+  const authorInfo = {
+    author: normalizedAuthor || (maintainer ? MAINTAINER_LOGIN : null),
+    isMaintainer: maintainer
+  };
+
   if (errors.length > 0) {
     return {
       ok: false,
       decision: 'reject',
-      labels: [],
+      autoMerge: false,
+      labels: ['validation-failed'],
       errors,
       reviewReasons,
-      modules: inspectedModules
+      modules: inspectedModules,
+      ...authorInfo
     };
   }
 
-  if (reviewReasons.length > 0 && !isMaintainer) {
+  if (reviewReasons.length > 0 && !maintainer) {
     return {
       ok: true,
       decision: 'review',
-      labels: ['needs-maintainer-review'],
+      autoMerge: false,
+      labels: ['needs-review'],
       errors: [],
       reviewReasons,
-      modules: inspectedModules
+      modules: inspectedModules,
+      ...authorInfo
     };
   }
 
   return {
     ok: true,
     decision: 'auto-merge',
+    autoMerge: true,
     labels: [],
     errors: [],
     reviewReasons: [],
-    modules: inspectedModules
+    modules: inspectedModules,
+    ...authorInfo
   };
 }
 
@@ -344,6 +372,7 @@ if (isMain) {
   let filesArg = '';
   let repoRoot = process.cwd();
   let isMaintainer = false;
+  let author = '';
   let jsonOutput = false;
 
   for (let i = 0; i < args.length; i++) {
@@ -358,6 +387,10 @@ if (isMain) {
       repoRoot = path.resolve(a.slice('--root='.length));
     } else if (a === '--maintainer') {
       isMaintainer = true;
+    } else if (a === '--author' && args[i + 1]) {
+      author = args[++i];
+    } else if (a.startsWith('--author=')) {
+      author = a.slice('--author='.length);
     } else if (a === '--json') {
       jsonOutput = true;
     }
@@ -368,7 +401,7 @@ if (isMain) {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const result = validatePr({ changedFiles, repoRoot, isMaintainer });
+  const result = validatePr({ changedFiles, repoRoot, isMaintainer, author });
 
   if (jsonOutput) {
     console.log(JSON.stringify(result, null, 2));

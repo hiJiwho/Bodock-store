@@ -1,96 +1,328 @@
-name: Bo-dock Store 4-Tier PR Review & Auto-Merge Bot
+name: Bo-dock Store PR Bot (Trusted)
+
+# 2단계(신뢰) 워크플로.
+# 배경: 2026-12-02부터 GitHub는 공개 저장소에서 `pull_request_target` 이벤트를
+# 기본 정책으로 차단한다(startup_failure). 그래서 권한이 필요한 처리를
+# `pull_request`(읽기 전용 1단계: store-pr-validator.yml) 완료 후 실행되는
+# `workflow_run`으로 옮겼다.
+#
+# 보안 원칙:
+# - 이 워크플로는 항상 기본 브랜치(default branch)의 신뢰된 파일만 체크아웃/실행한다.
+#   PR(포크) 쪽 코드·스크립트·워크플로는 절대 실행하지 않고, REST API로 내용을
+#   "데이터"로만 읽어 검증 스냅샷(manifest.json 등)을 만든다.
+# - 시크릿은 사용하지 않으며, GITHUB_TOKEN 권한(contents/pull-requests/issues: write)은
+#   이 워크플로에만 선언되어 있다. 1단계 워크플로는 contents: read 뿐이다.
+# - 정책: 작성자 hiJiwho → 즉시 자동 머지 / 외부 PR · third · 안전 권한만 → 자동 머지 /
+#   외부 PR · third · API·특권 권한 → needs-review / 외부 PR · second·비-third → needs-review.
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["Store PR Validator"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "다시 판정할 PR 번호 (저장소 소유자 전용)"
+        required: true
+        type: string
+      simulate_author:
+        description: "테스트 전용: 이 GitHub 로그인으로 작성된 것처럼 판정하고 실제 머지는 생략 (저장소 소유자 전용)"
+        required: false
+        type: string
 
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
-  validate-and-triage:
+  triage-and-merge:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PR head
+      - name: Checkout trusted default branch
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Validate 4-Tier Module PR & Triage
-        id: check
+      - name: Triage PR and auto-merge (trusted)
         uses: actions/github-script@v7
+        env:
+          DISPATCH_PR: ${{ github.event.inputs.pr_number }}
+          SIMULATE_AUTHOR: ${{ github.event.inputs.simulate_author }}
         with:
           script: |
             const { execFileSync } = require('node:child_process');
-            const pr = context.payload.pull_request;
-            const author = pr.user.login;
-            const isMaintainer = author.toLowerCase() === 'hijiwho';
+            const fs = require('node:fs');
+            const os = require('node:os');
+            const path = require('node:path');
 
+            const { owner, repo } = context.repo;
+            const MAINTAINER = 'hijiwho';
+            const MARKER = '<!-- bo-dock-store-pr-bot:v4 -->';
+
+            if (context.eventName === 'workflow_dispatch' && (context.actor || '').toLowerCase() !== MAINTAINER) {
+              core.setFailed('Only the repository owner may run workflow_dispatch.');
+              return;
+            }
+
+            // ---- Resolve PR number ----
+            let prNumber = 0;
+            if (context.eventName === 'workflow_dispatch') {
+              prNumber = Number(process.env.DISPATCH_PR || 0);
+            } else {
+              const wr = context.payload.workflow_run || {};
+              const linked = wr.pull_requests || [];
+              if (linked.length > 0 && linked[0].number) {
+                prNumber = linked[0].number;
+              } else if (wr.head_sha) {
+                const assoc = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                  owner, repo, commit_sha: wr.head_sha,
+                });
+                const open = (assoc.data || []).find((p) => p.state === 'open');
+                if (open) prNumber = open.number;
+              }
+            }
+            if (!prNumber) {
+              console.log('No pull request associated with this run; nothing to do.');
+              return;
+            }
+
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: prNumber });
+            if (pr.state !== 'open' || pr.merged) {
+              console.log(`PR #${prNumber} is not open (state=${pr.state}, merged=${pr.merged}); skipping.`);
+              return;
+            }
+
+            const realAuthor = (pr.user && pr.user.login) || 'unknown';
+            const simulateAuthor = context.eventName === 'workflow_dispatch'
+              ? String(process.env.SIMULATE_AUTHOR || '').trim()
+              : '';
+            const dryRun = Boolean(simulateAuthor) && simulateAuthor.toLowerCase() !== realAuthor.toLowerCase();
+            const author = dryRun ? simulateAuthor : realAuthor;
+            const isOwner = author.toLowerCase() === MAINTAINER;
+
+            // ---- Changed files ----
             const files = await github.paginate(github.rest.pulls.listFiles, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number,
+              owner, repo, pull_number: prNumber, per_page: 100,
             });
-            const changedList = files.map((f) => f.filename).join(',');
+            const changedFiles = files.map((f) => f.filename);
 
-            const args = ['scripts/validate_pr.mjs', '--json', '--files', changedList];
-            if (isMaintainer) args.push('--maintainer');
+            // ---- Build a DATA-ONLY snapshot of the PR's module manifests ----
+            // Trusted base-branch module folders are copied, then PR-changed files are
+            // materialised from the API. Nothing from the PR is executed.
+            const snapshot = fs.mkdtempSync(path.join(os.tmpdir(), 'store-pr-snapshot-'));
+            const tierOf = (p) => {
+              const m = /^(system|first|second|third)\/([^/]+)\//.exec(p);
+              if (m) return { tier: m[1], id: m[2] };
+              const parts = p.split('/');
+              if (parts.length === 2 && ['system', 'first', 'second', 'third'].includes(parts[0]) &&
+                  /\.(sys|flutter|web)\.BDM$/.test(parts[1])) {
+                return { tier: parts[0], id: parts[1].replace(/\.(sys|flutter|web)\.BDM$/, '') };
+              }
+              return null;
+            };
+            const touched = new Map();
+            for (const f of changedFiles) {
+              const t = tierOf(f);
+              if (t) touched.set(`${t.tier}/${t.id}`, t);
+            }
+            const safeJoin = (root, rel) => {
+              const target = path.resolve(root, rel);
+              if (target !== root && !target.startsWith(root + path.sep)) throw new Error(`Unsafe path: ${rel}`);
+              return target;
+            };
 
-            let result;
-            try {
-              const stdout = execFileSync('node', args, { encoding: 'utf8' });
-              result = JSON.parse(stdout);
-            } catch (err) {
-              const out = (err.stdout || '').toString().trim();
-              if (out) {
-                result = JSON.parse(out);
-              } else {
-                throw err;
+            // Copy trusted base module directories for every touched module
+            for (const { tier, id } of touched.values()) {
+              const src = path.join(process.cwd(), tier, id);
+              if (fs.existsSync(src) && fs.statSync(src).isDirectory()) {
+                const dest = safeJoin(snapshot, `${tier}/${id}`);
+                fs.mkdirSync(path.dirname(dest), { recursive: true });
+                fs.cpSync(src, dest, { recursive: true });
               }
             }
 
-            if (result.decision === 'reject') {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: pr.number,
-                body: `### ❌ Bo-dock Store 4-Tier PR 자동 검증 실패\n\n${result.errors.map((e) => `- ${e}`).join('\n')}\n\n수정 후 다시 푸시해 주세요!`,
-              });
-              core.setFailed('4-Tier PR validation failed');
+            const headOwner = pr.head.repo.owner.login;
+            const headRepo = pr.head.repo.name;
+            for (const f of files) {
+              const t = tierOf(f.filename);
+              if (!t) continue;
+              const dest = safeJoin(snapshot, f.filename);
+              if (f.status === 'removed') {
+                fs.rmSync(dest, { force: true });
+                continue;
+              }
+              fs.mkdirSync(path.dirname(dest), { recursive: true });
+              if (path.basename(f.filename) === 'manifest.json') {
+                const content = await github.rest.repos.getContent({
+                  owner: headOwner, repo: headRepo, path: f.filename, ref: pr.head.sha,
+                });
+                if (!Array.isArray(content.data) && content.data && typeof content.data.content === 'string') {
+                  fs.writeFileSync(dest, Buffer.from(content.data.content, 'base64'));
+                } else if (!Array.isArray(content.data) && content.data && content.data.download_url) {
+                  const dl = await fetch(content.data.download_url);
+                  fs.writeFileSync(dest, Buffer.from(await dl.arrayBuffer()));
+                }
+              } else {
+                // Validator only checks existence for entry/archive files; write a placeholder.
+                fs.writeFileSync(dest, '');
+              }
+            }
+
+            // ---- Run the TRUSTED validator from the default branch ----
+            const args = ['scripts/validate_pr.mjs', '--json', '--root', snapshot, '--files', changedFiles.join(',')];
+            if (isOwner) args.push('--maintainer');
+            else args.push('--author', author);
+
+            let result;
+            try {
+              const stdout = execFileSync('node', args, { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+              result = JSON.parse(stdout);
+            } catch (err) {
+              const out = (err.stdout || '').toString().trim();
+              if (out) result = JSON.parse(out);
+              else throw err;
+            }
+            fs.rmSync(snapshot, { recursive: true, force: true });
+
+            let decision = result.decision;
+            const reviewReasons = [...(result.reviewReasons || [])];
+            const errors = [...(result.errors || [])];
+            const modules = result.modules || [];
+
+            if (pr.draft && decision === 'auto-merge' && !dryRun) {
+              decision = 'review';
+              reviewReasons.push('초안(draft) PR은 자동 머지하지 않습니다. 준비가 되면 "Ready for review"로 전환해 주세요.');
+            }
+            const autoMerge = decision === 'auto-merge';
+
+            // ---- Labels ----
+            const labelSpec = {
+              'needs-review': { color: 'D93F0B', description: '저장소 소유자 검수가 필요한 PR (자동 머지 안 함)' },
+              'validation-failed': { color: 'B60205', description: '4-Tier 스키마/권한 검증 실패' },
+              'auto-merge-eligible': { color: '0E8A16', description: '자동 머지 대상 (시뮬레이션 판정)' },
+              'auto-merged': { color: '1D76DB', description: '봇이 자동 머지 완료' },
+            };
+            async function ensureLabel(name) {
+              try {
+                await github.rest.issues.getLabel({ owner, repo, name });
+              } catch (err) {
+                if (err.status !== 404) throw err;
+                const spec = labelSpec[name];
+                await github.rest.issues.createLabel({ owner, repo, name, color: spec.color, description: spec.description });
+              }
+            }
+            async function setLabels(enable, disable) {
+              for (const n of enable || []) {
+                await ensureLabel(n);
+                try {
+                  await github.rest.issues.addLabels({ owner, repo, issue_number: prNumber, labels: [n] });
+                } catch (err) { console.log(`addLabels ${n}: ${err.message}`); }
+              }
+              for (const n of disable || []) {
+                try {
+                  await github.rest.issues.removeLabel({ owner, repo, issue_number: prNumber, name: n });
+                } catch (err) {
+                  if (err.status !== 404) console.log(`removeLabel ${n}: ${err.message}`);
+                }
+              }
+            }
+
+            // ---- Comment ----
+            const decisionText = decision === 'auto-merge'
+              ? '✅ 자동 머지 대상 (`auto-merge`)'
+              : decision === 'review'
+                ? '🔒 검수 필요 (`needs-review`) — 자동 머지 안 함'
+                : '❌ 검증 실패 (`reject`) — 자동 머지 안 함';
+
+            const lines = [];
+            lines.push(MARKER);
+            lines.push('### 🏪 Bo-dock Store PR 자동 판정');
+            lines.push('');
+            lines.push('| 항목 | 값 |');
+            lines.push('| --- | --- |');
+            lines.push(`| 작성자 | \`@${author}\` ${isOwner ? '(저장소 소유자 · 티어·권한 무관 자동 머지)' : '(외부 기여자)'} |`);
+            if (dryRun) lines.push(`| 테스트 모드 | \`simulate_author=${simulateAuthor}\` 시뮬레이션 — 실제 머지 생략 |`);
+            lines.push(`| 판정 | ${decisionText} |`);
+            lines.push(`| 자동 머지 | ${autoMerge ? (dryRun ? '가능 (시뮬레이션)' : '예') : '아니오'} |`);
+            lines.push('');
+            lines.push('**변경 모듈**');
+            if (modules.length > 0) {
+              for (const m of modules) {
+                const perms = (m.permissions || []).length
+                  ? m.permissions.map((p) => `\`${p}\``).join(', ')
+                  : '(없음)';
+                lines.push(`- \`${m.tier}/${m.id}\` · version \`${m.version}\` · permissions: ${perms}${m.hasWidget ? ' · widget ✓' : ''}`);
+              }
+            } else {
+              lines.push('- (모듈 폴더 변경 없음)');
+            }
+            if (decision === 'review' && reviewReasons.length > 0) {
+              lines.push('');
+              lines.push('**검수 사유**');
+              for (const r of reviewReasons) lines.push(`- ${r}`);
+            }
+            if (decision === 'reject' && errors.length > 0) {
+              lines.push('');
+              lines.push('**검증 오류**');
+              for (const e of errors) lines.push(`- ${e}`);
+            }
+            lines.push('');
+            lines.push('<sub>정책: ① 작성자 <code>hiJiwho</code> → 즉시 자동 머지 · ② 외부 PR · third 티어 · 안전 권한(<code>storage</code>/<code>theme</code>/<code>toast</code>)만 → 자동 머지 · ③ 외부 PR · third · API 또는 특권 권한 → <code>needs-review</code> · ④ 외부 PR · second 및 그 외 비-third → <code>needs-review</code>. 판정·머지는 기본 브랜치의 신뢰된 코드로만 실행하며 PR 코드는 데이터로만 읽습니다.</sub>');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: prNumber, per_page: 100,
+            });
+            const prev = comments.find((c) => c.user && c.user.login === 'github-actions[bot]' && (c.body || '').includes(MARKER));
+
+            let body = lines.join('\n');
+            let commentId;
+            if (prev) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: prev.id, body });
+              commentId = prev.id;
+            } else {
+              const created = await github.rest.issues.createComment({ owner, repo, issue_number: prNumber, body });
+              commentId = created.data.id;
+            }
+
+            // ---- Apply labels / merge ----
+            if (decision === 'reject') {
+              await setLabels(['validation-failed'], ['needs-review', 'auto-merged', 'auto-merge-eligible']);
               return;
             }
 
-            if (result.decision === 'review') {
-              await github.rest.issues.addLabels({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: pr.number,
-                labels: result.labels.length ? result.labels : ['needs-maintainer-review'],
-              });
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: pr.number,
-                body: `### 🔒 관리자 수동 검수 대기 (\`needs-maintainer-review\`)\n\n스키마 검증은 통과했으나 아래 사유로 @hiJiwho 수동 검수가 필요합니다:\n\n${result.reviewReasons.map((r) => `- ${r}`).join('\n')}`,
-              });
+            if (decision === 'review') {
+              await setLabels(['needs-review'], ['validation-failed', 'auto-merged', 'auto-merge-eligible']);
               return;
             }
 
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: pr.number,
-              body: `### ✅ Bo-dock Store 4-Tier 자동 검증 통과!\n\n안전한 로컬 권한만 사용하는 Tier-3 (\`.web.BDM\`) 모듈로 확인되어 **자동 머지**합니다. 잠시 후 스토어 \`registry.json\`에 자동 반영됩니다!`,
-            });
-            await github.rest.pulls.merge({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number,
-              merge_method: 'squash',
-            });
+            // decision === 'auto-merge'
+            if (dryRun) {
+              await setLabels(['auto-merge-eligible'], ['needs-review', 'validation-failed', 'auto-merged']);
+              return;
+            }
+
+            try {
+              const mergeRes = await github.rest.pulls.merge({
+                owner, repo, pull_number: prNumber, merge_method: 'squash',
+              });
+              if (!mergeRes.data || mergeRes.data.merged !== true) {
+                throw new Error('GitHub merge API returned merged=false');
+              }
+              await setLabels(['auto-merged'], ['needs-review', 'validation-failed', 'auto-merge-eligible']);
+              body += `\n\n---\n**✅ Squash merge 완료:** commit \`${mergeRes.data.sha}\``;
+              await github.rest.issues.updateComment({ owner, repo, comment_id: commentId, body });
+            } catch (err) {
+              const msg = (err && err.message) || String(err);
+              console.log(`Auto-merge failed: ${msg}`);
+              await setLabels(['needs-review'], ['auto-merged', 'auto-merge-eligible']);
+              body += `\n\n---\n**⚠️ 자동 머지 실패:** ${msg.replace(/\n/g, ' ')} — 수동으로 확인해 주세요.`;
+              await github.rest.issues.updateComment({ owner, repo, comment_id: commentId, body });
+            }

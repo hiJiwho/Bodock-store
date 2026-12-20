@@ -1,0 +1,69 @@
+name: Store PR Validator
+
+# 1단계(비권한) 워크플로.
+# - pull_request 이벤트는 포크 PR에서도 실행되지만 GITHUB_TOKEN이 읽기 전용이고 시크릿이 없다.
+# - 이 단계의 검증 결과는 기여자에게 보여주는 참고용이며, 실제 판정·코멘트·라벨·머지는
+#   신뢰된 기본 브랜치에서 실행되는 store-pr-bot.yml(workflow_run)이 PR 코드를 데이터로만
+#   읽어 다시 검증한 뒤 수행한다. 따라서 포크 PR이 이 워크플로나 스크립트를 수정해도
+#   권한 있는 동작에는 영향을 줄 수 없다.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request merge commit
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate 4-Tier module PR (read-only, informational)
+        uses: actions/github-script@v7
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        with:
+          script: |
+            const { execFileSync } = require('node:child_process');
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const changed = files.map((f) => f.filename).join(',');
+            const args = ['scripts/validate_pr.mjs', '--json', '--files', changed];
+            if ((pr.user.login || '').toLowerCase() === 'hijiwho') {
+              args.push('--maintainer');
+            } else {
+              args.push('--author', pr.user.login);
+            }
+            let result;
+            try {
+              const stdout = execFileSync('node', args, { encoding: 'utf8' });
+              result = JSON.parse(stdout);
+            } catch (err) {
+              const out = (err.stdout || '').toString().trim();
+              if (out) result = JSON.parse(out);
+              else throw err;
+            }
+            await core.summary
+              .addHeading('Bo-dock Store PR 사전 검증 (참고용)', 3)
+              .addRaw(`작성자: \`${pr.user.login}\` · 판정(참고): **${result.decision}**\n\n공식 판정과 라벨·머지는 신뢰된 봇 워크플로(\`store-pr-bot.yml\`)가 별도로 게시합니다.\n`)
+              .write();
+            if (result.decision === 'reject') {
+              core.setFailed('4-Tier PR validation failed (see logs)');
+            } else {
+              console.log(JSON.stringify(result, null, 2));
+            }
