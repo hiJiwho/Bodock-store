@@ -10,6 +10,7 @@
  *   - Prefix-free canonical IDs
  *   - 4-tier counts (system, first, second, third)
  *   - System tier widgets strictly forbidden (hasWidget: false)
+ *   - Global ID deduplication across tiers (system > first > second > third)
  *   - Ignores legacy .bdec files
  */
 
@@ -212,12 +213,24 @@ function scanTier(cfg, prevIndex) {
 function build() {
   const prevIndex = loadExistingRegistryIndex();
   const modules = [];
+  const seenIds = new Set();
   const counts = { system: 0, first: 0, second: 0, third: 0 };
 
   for (const cfg of TIER_CONFIGS) {
     const tierModules = scanTier(cfg, prevIndex);
-    counts[cfg.tier] = tierModules.length;
-    modules.push(...tierModules);
+    const uniqueTierModules = [];
+    for (const mod of tierModules) {
+      if (seenIds.has(mod.id)) {
+        console.warn(
+          `Skipping duplicate module id "${mod.id}" in tier "${cfg.tier}" (kept higher-priority tier)`
+        );
+        continue;
+      }
+      seenIds.add(mod.id);
+      uniqueTierModules.push(mod);
+    }
+    counts[cfg.tier] = uniqueTierModules.length;
+    modules.push(...uniqueTierModules);
   }
 
   const bootstrap =
