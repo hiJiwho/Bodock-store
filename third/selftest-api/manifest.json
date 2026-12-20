@@ -1,0 +1,1 @@
+{"id":"selftest-api","name":"Selftest API","version":"1.0.0","tier":"third","format":"web.BDM","entry":"index.html","permissions":["storage","neis"],"modes":["classroom","teacher"]}
