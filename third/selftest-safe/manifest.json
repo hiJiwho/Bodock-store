@@ -1,0 +1,1 @@
+{"id":"selftest-safe","name":"Selftest Safe","version":"1.0.0","tier":"third","format":"web.BDM","entry":"index.html","permissions":["storage","theme","toast"],"modes":["classroom","teacher"]}
