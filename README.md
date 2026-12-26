@@ -1,7 +1,7 @@
 # Bo-dock Store (4-Tier 공식 모듈 스토어 & 개발자 가이드)
 
-> **라이브 스토어**: [https://hijiwho.github.io/Bodock-store/](https://hijiwho.github.io/Bodock-store/)  
-> **Schema v3 레지스트리**: `https://hijiwho.github.io/Bodock-store/registry.json`  
+> **라이브 스토어**: [https://store.bodock.753210.xyz/](https://store.bodock.753210.xyz/) (기존 미러: https://hijiwho.github.io/Bodock-store/)  
+> **Schema v3 레지스트리**: `https://store.bodock.753210.xyz/registry.json`  
 > **NPM SDK**: `npx bodock-sdk init / dev / validate / pack`
 
 ---
