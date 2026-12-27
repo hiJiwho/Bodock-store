@@ -36,6 +36,106 @@ const MODULE_TAGLINES = {
   'cloud-core': 'Google Drive · RTDB 실시간 클라우드 동기화 코어'
 };
 
+// Track 74: System-module stub transparency metadata (additive schema v3 fields).
+// Every tier:system module must declare stub / stubNote / implementedByHost so the
+// scripts/validate-sysmod-stubs.mjs gate can detect untracked placeholder .sys.BDM
+// binaries. Existing registry fields are never renamed or removed (runtime parser
+// compatibility). See docs/SYSMOD_STATUS.md for the audit and replacement roadmap.
+const SYSMOD_STUB_METADATA = {
+  auth: {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes {ok,module,method} and getSession returns {ok:true,value:null}. Real auth/session logic is implemented by the host kernel sys-auth L0 service (8 methods); R57d falls back to host. Roadmap: P0 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  'class-messaging': {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes; sendMealCall returns {ok:true} and getMessages returns {ok:true,value:null}. No direct L0 alias; host bridge routes class-messaging.* methods to kernel sys-rtdb. Roadmap: P1 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  'cloud-core': {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes; listFiles returns {ok:false,error:missing_access_token,files:[]} and getState returns {ok:true,value:null}. Real Drive/RTDB logic is implemented by host kernel sys-drive (18) + sys-rtdb (13) L0 services; R57d falls back to host. Roadmap: P0 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  'files-core': {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes all methods. No host L0 service for files-core (bridge fallback returns empty entries); host native file IO and package readers own the real surface. Roadmap: P2 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  neis: {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes plus kstDate; getMeal/getSchedule return empty lists. Real NEIS meal/schedule logic is implemented by host kernel sys-neis L0 service (4 methods); R57d falls back to host. Roadmap: P0 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  'office-overlay': {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes all methods. Real overlay logic is implemented by host kernel sys-ppt-overlay (3) + sys-hwp (2) L0 services; R57d falls back to host. Roadmap: P2 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  'pdf-viewer': {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes all methods. Real PDF open logic is implemented by host kernel sys-pdf L0 service (openPdf); R57d falls back to host. Roadmap: P2 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  'pen-tools': {
+    stub: true,
+    stubNote: "Placeholder stub. handleIpc echoes; onBoot contract is '[classId]dhash.pen'. No host L0 IPC handler; host BodockNativePenEngine owns the real pen surface. Roadmap: P2 (docs/SYSMOD_STATUS.md).",
+    implementedByHost: true
+  },
+  scheduler: {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes all methods. No host L0 service; host kernel BellScheduleCalculator/sleep scheduler/NTP services own the real surface (bridge fallback returns an empty slot). Roadmap: P2 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  school: {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes and getProfile returns {ok:true,value:null}. Real profile/lookup logic is implemented by host kernel sys-school L0 service (4 methods); R57d falls back to host. Roadmap: P0 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  store: {
+    stub: true,
+    stubNote: "Placeholder stub. handleIpc echoes and fetchRegistry returns {ok:false,status:400,body:''}. Real catalog/update logic is implemented by host kernel sys-store L0 service (7 methods, bootstrap module); R57d falls back to host. Roadmap: P1 (docs/SYSMOD_STATUS.md).",
+    implementedByHost: true
+  },
+  'tbp-viewer': {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes all methods. Real textbook viewer logic is implemented by host kernel sys-tbp L0 service (listTextbooks/openTextbook); R57d falls back to host. Roadmap: P2 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  timetable: {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes plus kstWeekday; getTimetable returns {ok:true,value:null}. Real Comcigan timetable logic is implemented by the host kernel host API dispatcher for sys-timetable; R57d falls back to host. Roadmap: P1 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  },
+  webview: {
+    stub: true,
+    stubNote: 'Placeholder stub. handleIpc echoes including buildRoot and onBoot registers 0 IPC channels. No host L0 handler; host BodockNativeWebView owns the real webview surface. Roadmap: P2 (docs/SYSMOD_STATUS.md).',
+    implementedByHost: true
+  }
+};
+
+function resolveSysmodStubMetadata(id, prev, manifest) {
+  const preset = SYSMOD_STUB_METADATA[id];
+  const candidate = preset || (manifest && (manifest.stub !== undefined || manifest.stubNote || manifest.implementedByHost !== undefined)
+    ? manifest
+    : prev);
+  if (!candidate || typeof candidate.stub !== 'boolean') {
+    throw new Error(
+      `System module "${id}" is missing stub transparency metadata (stub/stubNote/implementedByHost). ` +
+      'Add it to SYSMOD_STUB_METADATA in scripts/build_registry.js.'
+    );
+  }
+  const stubNote = typeof candidate.stubNote === 'string' ? candidate.stubNote.trim() : '';
+  if (candidate.stub && !stubNote) {
+    throw new Error(`System module "${id}" is marked stub:true but has no stubNote.`);
+  }
+  return {
+    stub: candidate.stub,
+    ...(stubNote ? { stubNote } : {}),
+    implementedByHost: candidate.implementedByHost === true
+  };
+}
+
 function sha256File(filePath) {
   const buf = fs.readFileSync(filePath);
   return {
@@ -165,6 +265,10 @@ function scanTier(cfg, prevIndex) {
       item.sizeBytes = sizeBytes;
     }
 
+    if (cfg.tier === 'system') {
+      Object.assign(item, resolveSysmodStubMetadata(id, prevIndex.get(id) || {}, manifest));
+    }
+
     byId.set(id, item);
   }
 
@@ -211,7 +315,8 @@ function scanTier(cfg, prevIndex) {
       permissions: Array.isArray(prev.permissions) ? prev.permissions : [],
       url: `${RAW_BASE}/${cfg.tier}/${entry.name}`,
       sha256,
-      sizeBytes
+      sizeBytes,
+      ...(cfg.tier === 'system' ? resolveSysmodStubMetadata(id, prev, null) : {})
     };
 
     byId.set(id, item);
