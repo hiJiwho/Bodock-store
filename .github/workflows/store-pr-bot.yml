@@ -10,8 +10,10 @@ name: Bo-dock Store PR Bot (Trusted)
 # - 이 워크플로는 항상 기본 브랜치(default branch)의 신뢰된 파일만 체크아웃/실행한다.
 #   PR(포크) 쪽 코드·스크립트·워크플로는 절대 실행하지 않고, REST API로 내용을
 #   "데이터"로만 읽어 검증 스냅샷(manifest.json 등)을 만든다.
-# - 시크릿은 사용하지 않으며, GITHUB_TOKEN 권한(contents/pull-requests/issues: write)은
+# - 시크릿은 사용하지 않으며, GITHUB_TOKEN 권한(contents/pull-requests/issues/actions: write)은
 #   이 워크플로에만 선언되어 있다. 1단계 워크플로는 contents: read 뿐이다.
+#   actions: write 는 자동 머지 직후 pages.yml 을 workflow_dispatch 로 깨우는 데에만 쓴다
+#   (GITHUB_TOKEN 이 만든 merge/push 는 pages.yml 의 `on: push` 를 트리거하지 않는다).
 # - 정책: 작성자 hiJiwho → 즉시 자동 머지 / 외부 PR · third · 안전 권한만 → 자동 머지 /
 #   외부 PR · third · API·특권 권한 → needs-review / 외부 PR · second·비-third → needs-review.
 
@@ -34,6 +36,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
 
 jobs:
   triage-and-merge:
@@ -318,6 +321,23 @@ jobs:
               }
               await setLabels(['auto-merged'], ['needs-review', 'validation-failed', 'auto-merge-eligible']);
               body += `\n\n---\n**✅ Squash merge 완료:** commit \`${mergeRes.data.sha}\``;
+
+              // GITHUB_TOKEN 이 만든 merge/push 는 pages.yml 의 `on: push` 를 깨우지 않는다
+              // (GitHub 의 재귀 워크플로 방지 규칙). workflow_dispatch 는 그 예외이므로
+              // 머지 직후 Pages 배포를 명시적으로 요청한다.
+              try {
+                await github.rest.actions.createWorkflowDispatch({
+                  owner,
+                  repo,
+                  workflow_id: 'pages.yml',
+                  ref: 'main',
+                });
+                body += '\n\n---\n**🚀 Pages 배포:** `pages.yml` 에 `workflow_dispatch` 요청 완료';
+              } catch (dispatchErr) {
+                const dispatchMsg = (dispatchErr && dispatchErr.message) || String(dispatchErr);
+                console.log(`Pages workflow_dispatch failed: ${dispatchMsg}`);
+                body += `\n\n---\n**⚠️ Pages 배포 트리거 실패:** ${dispatchMsg.replace(/\n/g, ' ')} — \`gh workflow run pages.yml -R ${owner}/${repo}\` 로 수동 실행해 주세요.`;
+              }
               await github.rest.issues.updateComment({ owner, repo, comment_id: commentId, body });
             } catch (err) {
               const msg = (err && err.message) || String(err);
