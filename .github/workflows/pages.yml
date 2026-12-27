@@ -27,6 +27,8 @@ jobs:
           node-version: '20'
       - name: Build registry.json & docs/modules
         run: node scripts/build_registry.js
+      - name: Validate system module stub transparency (Track 74 gate)
+        run: node scripts/validate-sysmod-stubs.mjs
       - name: Commit updated root registry.json to main
         run: |
           if ! git diff --quiet -- registry.json; then
