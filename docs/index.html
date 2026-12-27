@@ -538,7 +538,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
         ['개발자', esc(developerName(m) || '—') + (m.developer && typeof m.developer === 'object' && m.developer.github ? ' <span class="mono">' + esc(m.developer.github) + '</span>' : '')],
         ['진입점', '<span class="mono">' + esc(m.entry || m.entryLibrary || '—') + '</span>'],
         ['크기', fmtBytes(m.sizeBytes) + (m.sizeBytes ? ' (' + Number(m.sizeBytes).toLocaleString('ko-KR') + ' bytes)' : '')],
-        ['암호화', m.encrypted ? '예' : '아니오'] + (m.required ? ' · 필수 모듈' : ''),
+        ['암호화', (m.encrypted ? '예' : '아니오') + (m.required ? ' · 필수 모듈' : '')],
         ['SHA-256', m.sha256 ? '<span class="mono">' + esc(m.sha256) + '</span>' : '—']
       ];
       $('modal').innerHTML =
