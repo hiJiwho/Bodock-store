@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "platform": "Bo-dock Store",
-  "generatedAt": "2026-12-27T01:03:52.680Z",
+  "generatedAt": "2026-12-27T05:00:37.259Z",
   "storeUrl": "https://hijiwho.github.io/Bodock-store/",
   "portalUrl": "https://bodock.web.app",
   "bootstrapModuleId": "store",
@@ -76,6 +76,7 @@
       "id": "cloud-core",
       "package": "cloud_core",
       "name": "Bo-dock Cloud Core (Drive v3 & RTDB Zero-Waste)",
+      "tagline": "Google Drive · RTDB 실시간 클라우드 동기화 코어",
       "description": "Google Drive API v3 list/download/upload/delete with 401 refresh-token auto-recovery and Firebase RTDB Zero-Waste 24h attendance & assessments.",
       "version": "2.0.0",
       "tier": "system",
