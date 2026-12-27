@@ -3,41 +3,128 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Bo-dock Store — 세컨드파티 모듈 개발 가이드 &amp; API 레퍼런스</title>
-  <link rel="canonical" href="https://store.bodock.753210.xyz/">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+  <title>Bo-dock Store — 모듈 카탈로그 &amp; 개발자 가이드</title>
+  <meta name="description" content="Bo-dock 공식 4-Tier 모듈 스토어. registry.json 실시간 카탈로그 · 카테고리/검색 · 모듈 상세 · .BDM 설치 링크 · 외부 개발자 PR 제출 가이드." />
+  <link rel="canonical" href="https://store.bodock.753210.xyz/" />
   <style>
-    :root { --bg:#0B0F19; --card:#111827; --border:#1f2937; --accent:#00f5d4; --blue:#3b82f6; --purple:#8b5cf6; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Noto Sans KR',-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
-    .wrap { max-width:1080px; margin:0 auto; padding:36px 20px 80px; }
-    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:28px; }
-    .brand { display:flex; align-items:center; gap:12px; }
-    .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--purple)); display:grid; place-items:center; font-weight:900; color:#0B0F19; font-size:20px; }
-    .pill { padding:8px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:13px; text-decoration:none; }
-    section { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; margin-bottom:20px; }
-    h2 { font-size:20px; margin-bottom:12px; color:var(--accent); }
-    h3 { font-size:15.5px; margin:16px 0 8px; color:#e2e8f0; }
-    p, li { color:var(--muted); font-size:14px; }
-    ul, ol { padding-left:20px; margin-bottom:10px; }
-    pre { font-family:'JetBrains Mono',monospace; background:#030712; border:1px solid #1e293b; border-radius:12px; padding:14px; overflow-x:auto; font-size:12.5px; color:#e2e8f0; margin:10px 0; }
-    code { font-family:'JetBrains Mono',monospace; background:#030712; padding:2px 6px; border-radius:6px; color:#93c5fd; font-size:0.88em; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
-    th, td { border-bottom:1px solid #1e293b; padding:10px 8px; text-align:left; vertical-align:top; }
-    th { color:#f8fafc; }
-    td { color:#cbd5e1; }
-    .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
-    .tag.safe { background:#042f2e; color:#5eead4; }
-    .tag.review { background:#451a03; color:#fcd34d; }
-    .tag.required { background:#450a0a; color:#fca5a5; }
-    .tag.role { background:#1e1b4b; color:#c4b5fd; margin-right:4px; }
-    .callout-danger { background:linear-gradient(135deg, rgba(239,68,68,0.14), rgba(245,158,11,0.10)); border:1px solid rgba(248,113,113,0.45); border-left:4px solid #ef4444; border-radius:14px; padding:18px 20px; margin-bottom:20px; }
-    .callout-danger h3 { margin:0 0 8px; color:#fca5a5; font-size:16px; }
-    .callout-danger p { color:#f1f5f9; font-size:13.5px; margin-bottom:8px; }
-    .callout-danger p:last-child { margin-bottom:0; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:14px; }
-    .mod-card { background:#030712; border:1px solid #1e293b; border-radius:14px; padding:16px; }
+    :root {
+      --bg: #0B0F19; --card: #111827; --card2: #0F1626; --border: #1f2937; --border2: #2b3a52;
+      --accent: #00f5d4; --blue: #3b82f6; --purple: #8b5cf6; --text: #f8fafc; --muted: #94a3b8;
+      --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --pink: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--accent); }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 90px; }
+
+    /* Header */
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--purple)); display: grid; place-items: center; font-weight: 900; color: #0B0F19; font-size: 22px; }
+    h1 { font-size: 22px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; }
+    nav.top { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; text-decoration: none; white-space: nowrap; }
+    .pill:hover { border-color: var(--accent); }
+    .pill.primary { background: linear-gradient(135deg, #0ea5e9, #8b5cf6); border-color: transparent; font-weight: 700; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .stat .n { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .stat .l { font-size: 12px; color: var(--muted); }
+    .stat.system .n { color: #c4b5fd; } .stat.first .n { color: #7dd3fc; } .stat.second .n { color: #fcd34d; } .stat.third .n { color: #86efac; }
+
+    /* Toolbar */
+    .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; margin-bottom: 18px; position: sticky; top: 8px; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-row input[type="search"] { flex: 1; min-width: 220px; background: #030712; color: var(--text); border: 1px solid var(--border2); border-radius: 12px; padding: 12px 14px; font-size: 14px; outline: none; }
+    .search-row input[type="search"]:focus { border-color: var(--accent); }
+    select { background: #030712; color: var(--text); border: 1px solid var(--border2); border-radius: 12px; padding: 11px 12px; font-size: 13px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .chip { border: 1px solid var(--border2); background: #030712; color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; cursor: pointer; font-weight: 600; }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    .chip.active { background: rgba(0,245,212,.12); color: var(--accent); border-color: var(--accent); }
+    .chip .cnt { opacity: .7; font-weight: 500; margin-left: 4px; }
+    .result-line { margin: 0 2px 12px; color: var(--muted); font-size: 12.5px; }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .mod-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: border-color .15s, transform .15s; }
+    .mod-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .mod-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .badge.system { background: #1e1b4b; color: #c4b5fd; border-color: #3730a3; }
+    .badge.first { background: #0c4a6e; color: #7dd3fc; border-color: #075985; }
+    .badge.second { background: #451a03; color: #fcd34d; border-color: #92400e; }
+    .badge.third { background: #052e16; color: #86efac; border-color: #166534; }
+    .badge.ghost { background: #030712; color: var(--muted); border-color: var(--border); font-weight: 600; }
+    .badge.widget { background: #3b0764; color: #e9d5ff; border-color: #6b21a8; }
+    .mod-card h3 { font-size: 16px; letter-spacing: -0.01em; }
+    .mod-card .id { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
+    .mod-card p.desc { font-size: 13px; color: #cbd5e1; flex: 1; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: 11px; color: var(--muted); background: #030712; border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .btn { border: 1px solid var(--border2); background: #030712; color: var(--text); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.solid { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.solid:hover { background: #2563eb; color: #fff; }
+    .btn.grow { flex: 1; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 10px; border: 1px dashed var(--border2); border-radius: 16px; }
+
+    /* Sections */
+    section.panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; margin-top: 26px; }
+    h2 { font-size: 20px; margin-bottom: 12px; color: var(--accent); letter-spacing: -0.01em; }
+    h3 { font-size: 15.5px; margin: 18px 0 8px; color: #e2e8f0; }
+    p, li { color: #cbd5e1; font-size: 14px; }
+    ul, ol { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 4px; }
+    pre { font-family: ui-monospace, 'JetBrains Mono', monospace; background: #030712; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 12.5px; color: #e2e8f0; margin: 10px 0; }
+    code { font-family: ui-monospace, 'JetBrains Mono', monospace; background: #030712; padding: 2px 6px; border-radius: 6px; color: #93c5fd; font-size: 0.88em; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 9px 8px; text-align: left; vertical-align: top; }
+    th { color: #f8fafc; }
+    td { color: #cbd5e1; }
+    .tag2 { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag2.safe { background: #042f2e; color: #5eead4; }
+    .tag2.review { background: #451a03; color: #fcd34d; }
+    .tag2.reject { background: #450a0a; color: #fca5a5; }
+    .callout { background: linear-gradient(135deg, rgba(59,130,246,.14), rgba(139,92,246,.10)); border: 1px solid rgba(96,165,250,.45); border-left: 4px solid var(--blue); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+    .callout.warn { background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(245,158,11,0.10)); border-color: rgba(248,113,113,0.45); border-left-color: var(--red); }
+    .callout h3 { margin-top: 0; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .step { background: #030712; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .step .num { width: 26px; height: 26px; border-radius: 8px; background: rgba(0,245,212,.12); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+    .step h4 { font-size: 14px; margin-bottom: 4px; }
+    .step p { font-size: 12.5px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    details { background: #030712; border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin: 10px 0; }
+    summary { cursor: pointer; font-weight: 700; color: var(--text); }
+    details[open] summary { margin-bottom: 8px; color: var(--accent); }
+    footer { margin-top: 34px; color: #64748b; font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+
+    /* Modal */
+    .backdrop { position: fixed; inset: 0; background: rgba(2,6,16,.78); backdrop-filter: blur(3px); display: none; z-index: 60; padding: 20px; overflow-y: auto; }
+    .backdrop.open { display: flex; align-items: flex-start; justify-content: center; }
+    .modal { background: var(--card); border: 1px solid var(--border2); border-radius: 20px; max-width: 760px; width: 100%; margin: 30px auto 60px; padding: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .modal-head h2 { color: var(--text); margin: 0; }
+    .modal-close { background: #030712; border: 1px solid var(--border2); color: var(--text); border-radius: 10px; width: 34px; height: 34px; font-size: 18px; cursor: pointer; flex: none; }
+    .kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 13px; margin-top: 12px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { color: #e2e8f0; word-break: break-all; }
+    .mono { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 12px; }
+    .toast-msg { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #111827; border: 1px solid var(--accent); color: var(--text); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 90; }
+    .toast-msg.show { opacity: 1; }
+
+    @media (max-width: 640px) {
+      .toolbar { position: static; }
+      .kv { grid-template-columns: 1fr; }
+      .kv dt { margin-top: 6px; }
+    }
   </style>
 </head>
 <body>
@@ -46,116 +133,482 @@
       <div class="brand">
         <div class="logo">B</div>
         <div>
-          <h1>Bo-dock 세컨드파티 모듈 개발 가이드</h1>
-          <div style="color:#94a3b8;font-size:13px">PR만 올리면 자동 심사 봇이 검증 후 <code>registry.json</code>에 등록합니다.<br>정식 주소: <code>https://store.bodock.753210.xyz/</code> · 레지스트리: <code>https://store.bodock.753210.xyz/registry.json</code></div>
+          <h1>Bo-dock Store</h1>
+          <div class="sub">정식 주소 <code>store.bodock.753210.xyz</code> · 레지스트리 <code>registry.json</code> 실시간 · <span id="updated-at">레지스트리 불러오는 중…</span></div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="pill" href="https://bodock.web.app">Bo-dock 다운로드</a>
+      <nav class="top">
+        <a class="pill" href="#catalog">모듈 카탈로그</a>
+        <a class="pill" href="#submit">PR 제출</a>
+        <a class="pill" href="#guide">개발자 가이드</a>
         <a class="pill" href="./registry.json">registry.json</a>
-        <a class="pill" href="https://github.com/hiJiwho/Bodock-store">PR 제출 (GitHub)</a>
-      </div>
+        <a class="pill primary" id="nav-github" href="https://github.com/hiJiwho/Bodock-store" target="_blank" rel="noopener">GitHub 저장소</a>
+      </nav>
     </header>
 
-    <div class="callout-danger">
-      <h3>⚠️ 필수 안내: <code>"roles"</code> 미입력 시 PR이 자동 반려됩니다!</h3>
-      <p>모든 세컨드파티 모듈(<code>"layer": "secondmod"</code>)의 <code>manifest.json</code>에는 <strong><code>"roles"</code> 필드가 필수</strong>이며, <code>"teacher"</code>(교사), <code>"student"</code>(학생), <code>"class"</code>(교실) 중 <strong>최소 1개 이상</strong>을 반드시 지정해야 합니다.</p>
-      <p>Bo-dock Store는 각 사용자의 모드(교사 / 학생 / 교실)에 맞춰 <code>roles</code>에 포함된 모듈만 스토어에 노출합니다. <code>roles</code>가 비어 있거나 누락되었거나 허용되지 않은 값이 들어 있으면 <code>store-pr-bot</code>이 PR을 즉시 자동 반려합니다.</p>
+    <div class="stats" id="stats" aria-label="모듈 통계"></div>
+
+    <div class="toolbar" id="catalog">
+      <div class="search-row">
+        <input id="search" type="search" placeholder="모듈 이름 · ID · 설명 · 권한 검색 (예: 타이머, neis, 위젯)" autocomplete="off" aria-label="모듈 검색" />
+        <select id="sort" aria-label="정렬">
+          <option value="tier">정렬: 티어순 (공식 → 커뮤니티)</option>
+          <option value="name">정렬: 이름 가나다순</option>
+          <option value="updated">정렬: 업데이트순 (버전 높은 순)</option>
+          <option value="size">정렬: 파일 크기순</option>
+        </select>
+      </div>
+      <div class="chips" id="tier-chips" role="tablist" aria-label="카테고리 (4-Tier)"></div>
     </div>
+    <div class="result-line" id="result-line">불러오는 중…</div>
+    <div class="grid" id="grid" aria-live="polite"></div>
 
-    <section>
-      <h2>1. 폴더 구조 &amp; 제출 절차</h2>
-      <ol>
-        <li><a style="color:#00f5d4" href="https://github.com/hiJiwho/Bodock-store">hiJiwho/Bodock-store</a> 저장소를 <strong>Fork</strong>합니다.</li>
-        <li><code>modules/&lt;모듈-id&gt;/</code> 폴더를 만들고 <code>manifest.json</code>을 작성합니다. (폴더명과 <code>id</code>는 반드시 동일해야 합니다.)</li>
-        <li><code>manifest.json</code>에 <strong><code>"roles": ["teacher", "student", "class"]</code></strong> 중 노출할 대상을 최소 1개 이상 반드시 지정합니다.</li>
-        <li><strong>HTML 앱 방식</strong>이면 <code>index.html</code>(및 JS/CSS)을 같이 넣고, <strong>URL 웹사이트 방식(NW.js 스타일)</strong>이면 <code>manifest.json</code>에 <code>"url": "https://..."</code>만 넣으면 됩니다.</li>
-        <li><code>main</code> 브랜치로 Pull Request를 보내면 <code>store-pr-bot</code>이 자동 검증합니다.</li>
-      </ol>
+    <section class="panel" id="submit">
+      <h2>외부 개발자 — PR로 모듈 올리기</h2>
+      <p>누구나 Pull Request로 모듈을 제출할 수 있습니다. PR을 열면 <code>store-pr-bot</code>이 <code>scripts/validate_pr.mjs</code>로 자동 검증하고, 정책에 따라 즉시 머지하거나 검수 대기로 표시합니다.</p>
 
-      <h3>manifest.json 필수·선택 필드</h3>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h4>저장소 Fork</h4><p><code>hiJiwho/Bodock-store</code>를 Fork한 뒤 내 포크에서 작업합니다.</p></div>
+        <div class="step"><div class="num">2</div><h4>모듈 폴더 추가</h4><p>웹 모듈은 <code>third/&lt;id&gt;/</code>에 <code>manifest.json</code>·<code>index.html</code>(·<code>widget.html</code>)을 넣습니다. 폴더명 = <code>manifest.id</code>.</p></div>
+        <div class="step"><div class="num">3</div><h4>manifest 작성</h4><p><code>tier: "third"</code>, SemVer <code>version</code>, <code>permissions</code>, <code>modes</code>를 선언합니다.</p></div>
+        <div class="step"><div class="num">4</div><h4>PR → 자동 검증</h4><p><code>main</code>으로 PR을 열면 검증 봇이 판정하고 결과를 PR 코멘트로 남깁니다.</p></div>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn solid" id="btn-fork" href="https://github.com/hiJiwho/Bodock-store/fork" target="_blank" rel="noopener">① 저장소 Fork</a>
+        <a class="btn" id="btn-new-file" href="https://github.com/hiJiwho/Bodock-store/new/main/third" target="_blank" rel="noopener">② 새 모듈 파일 만들기</a>
+        <a class="btn" id="btn-example" href="https://github.com/hiJiwho/Bodock-store/blob/main/examples/ext-classroom-poll/manifest.json" target="_blank" rel="noopener">③ 예시 manifest 보기</a>
+        <a class="btn" id="btn-prs" href="https://github.com/hiJiwho/Bodock-store/pulls" target="_blank" rel="noopener">④ PR 목록 · 새 PR</a>
+        <a class="btn" id="btn-sdk" href="https://sdk.bodock.753210.xyz/" target="_blank" rel="noopener">모듈 SDK (bodock-sdk)</a>
+      </div>
+
+      <h3>manifest.json 최소 예시 (Tier-3 웹 모듈)</h3>
+      <pre id="manifest-example">{
+  "id": "my-class-timer",
+  "name": "우리 반 타이머",
+  "version": "1.0.0",
+  "tier": "third",
+  "format": "web.BDM",
+  "category": "classroom",
+  "description": "수업 활동 시간을 재는 간단한 타이머",
+  "entry": "index.html",
+  "permissions": ["storage", "theme", "toast"],
+  "modes": ["classroom", "teacher"],
+  "developer": { "name": "내 이름", "github": "@my-handle" },
+  "presentation": "modal"
+}</pre>
+      <div class="btn-row">
+        <button class="btn" type="button" id="copy-manifest">예시 manifest 복사</button>
+        <a class="btn" href="https://github.com/hiJiwho/Bodock-store/blob/main/README.md" target="_blank" rel="noopener">README (전체 규칙)</a>
+      </div>
+
+      <div class="callout warn">
+        <h3>⚠️ 자주 반려되는 실수</h3>
+        <ul>
+          <li><code>tier</code> 누락 또는 폴더 위치 불일치 — 웹 모듈은 반드시 <code>third/&lt;id&gt;/</code> + <code>"tier": "third"</code>. 외부 PR은 <code>second/&lt;id&gt;/</code> 또는 <code>third/&lt;id&gt;/</code> 경로만 수정할 수 있습니다.</li>
+          <li><code>id</code> 규칙 위반 — 접두사 없는 소문자 kebab-case(2~64자), <code>sys-</code>·<code>mod-</code> 금지, 폴더명과 정확히 일치해야 합니다.</li>
+          <li><code>id</code>·<code>name</code>·<code>version</code>(SemVer)·<code>tier</code>는 필수. <code>version</code>은 <code>1.0.0</code> 형식이어야 합니다.</li>
+          <li>외부 PR은 <code>"required": true</code>를 설정할 수 없고, <code>system</code> 티어에는 위젯을 켤 수 없습니다.</li>
+          <li>특권 권한(<code>auth</code>, <code>cloud-core</code>, <code>class-messaging</code>, <code>os.*</code>, <code>sys.*</code>, <code>fs</code>, <code>net</code>, <code>ipc</code> 등)을 요청하면 자동 머지가 되지 않습니다.</li>
+        </ul>
+      </div>
+
+      <h3>PR 심사 정책 (store-pr-bot v4)</h3>
       <table>
-        <thead><tr><th>필드</th><th>필수</th><th>설명</th></tr></thead>
+        <thead><tr><th>제출자 · 티어</th><th>요청 권한</th><th>판정</th></tr></thead>
         <tbody>
-          <tr><td><code>id</code></td><td>필수</td><td>영문 소문자·숫자·하이픈 (폴더명과 일치)</td></tr>
-          <tr><td><code>name</code></td><td>필수</td><td>스토어 및 앱 서랍에 표시될 모듈 이름</td></tr>
-          <tr><td><code>version</code></td><td>필수</td><td>시맨틱 버전 (예: <code>1.0.0</code>) — 올리면 사용자 기기 자동 업데이트</td></tr>
-          <tr><td><code>layer</code></td><td>필수</td><td>외부 PR은 반드시 <code>"secondmod"</code></td></tr>
-          <tr><td><code>roles</code></td><td><span class="tag required">필수 (미입력 시 PR 자동 반려)</span></td><td>모듈이 노출될 대상 역할 배열 — <code>"teacher"</code>(교사), <code>"student"</code>(학생), <code>"class"</code>(교실) 중 최소 1개 이상 선택. Bo-dock Store는 선택된 역할의 사용자에게만 해당 모듈을 표시합니다.</td></tr>
-          <tr><td><code>entry</code> / <code>url</code></td><td>택 1</td><td>HTML 파일명(<code>"index.html"</code>) 또는 외부 HTTPS 주소(<code>"https://..."</code>)</td></tr>
-          <tr><td><code>permissions</code></td><td>권장</td><td>요청할 Bo-dock API 권한 배열 (미사용 시 <code>[]</code>)</td></tr>
+          <tr><td>저장소 소유자 <code>hiJiwho</code></td><td>무관</td><td><span class="tag2 safe">즉시 자동 머지</span> (squash)</td></tr>
+          <tr><td>외부 PR · <code>third</code> (.web.BDM)</td><td><code>storage</code>, <code>theme</code>, <code>toast</code> 또는 <code>[]</code></td><td><span class="tag2 safe">자동 머지</span></td></tr>
+          <tr><td>외부 PR · <code>third</code> (.web.BDM)</td><td>공개 API(<code>school</code>, <code>neis</code>, <code>timetable</code>, <code>kv</code>)·특권 권한</td><td><span class="tag2 review">needs-review</span> (@hiJiwho 검수)</td></tr>
+          <tr><td>외부 PR · <code>second</code> (.flutter.BDM)</td><td>무관</td><td><span class="tag2 review">needs-review</span></td></tr>
+          <tr><td>외부 PR · <code>system</code> / <code>first</code></td><td>무관</td><td><span class="tag2 review">needs-review</span> (공식 티어)</td></tr>
+          <tr><td>스키마·경로·권한 위반</td><td>—</td><td><span class="tag2 reject">reject</span> (validation-failed 라벨)</td></tr>
         </tbody>
       </table>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:8px">1단계 <code>store-pr-validator.yml</code>(<code>pull_request</code>, 읽기 전용 참고 검증) → 2단계 <code>store-pr-bot.yml</code>(<code>workflow_run</code>, 기본 브랜치의 신뢰된 스크립트로 재검증 후 라벨·코멘트·머지). 머지 후 <code>scripts/build_registry.js</code>가 <code>registry.json</code>과 <code>docs/registry.json</code>을 갱신합니다.</p>
+    </section>
 
-      <h3>manifest.json 작성 예시 (URL 기반 세컨드파티 모듈)</h3>
-      <pre>{
+    <section class="panel" id="guide">
+      <h2>개발자 가이드 — manifest &amp; BodockSDK 브리지 API</h2>
+      <details open>
+        <summary>manifest.json 필수·선택 필드</summary>
+        <table>
+          <thead><tr><th>필드</th><th>필수</th><th>설명</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>필수</td><td>소문자·숫자·하이픈 (2~64자, 폴더명과 일치, <code>sys-</code>/<code>mod-</code> 금지)</td></tr>
+            <tr><td><code>name</code></td><td>필수</td><td>스토어 및 앱 서랍에 표시될 모듈 이름</td></tr>
+            <tr><td><code>version</code></td><td>필수</td><td>SemVer (예: <code>1.0.0</code>) — 올리면 사용자 기기 자동 업데이트</td></tr>
+            <tr><td><code>tier</code></td><td>필수</td><td><code>"system" | "first" | "second" | "third"</code>. 외부 웹 모듈은 <code>"third"</code>, 폴더도 <code>third/&lt;id&gt;/</code>.</td></tr>
+            <tr><td><code>format</code></td><td>권장</td><td><code>web.BDM</code> · <code>flutter.BDM</code> · <code>sys.BDM</code></td></tr>
+            <tr><td><code>entry</code> / <code>url</code></td><td>택 1</td><td>HTML 파일명(<code>"index.html"</code>) 또는 외부 HTTPS 주소(<code>"https://..."</code>)</td></tr>
+            <tr><td><code>permissions</code></td><td>권장</td><td>요청할 공개 API 권한 배열 (미사용 시 <code>[]</code>)</td></tr>
+            <tr><td><code>modes</code></td><td>권장</td><td>노출 모드 — <code>"classroom"</code>(교실), <code>"teacher"</code>(교사), <code>"student"</code>(학생) 중 1개 이상</td></tr>
+            <tr><td><code>category</code></td><td>권장</td><td>예: <code>classroom</code>, <code>tools</code>, <code>web</code>, <code>productivity</code></td></tr>
+            <tr><td><code>widget</code> / <code>widgets</code></td><td>선택</td><td>홈 화면 위젯 스펙 (<code>enabled</code>, <code>entry</code>, <code>defaultSpanX/Y</code>, <code>minSpanX/Y</code>, <code>maxSpanX/Y</code>, <code>refreshSec</code>). <code>system</code> 티어는 금지.</td></tr>
+            <tr><td><code>developer</code>, <code>description</code>, <code>icon</code>, <code>accentColor</code>, <code>presentation</code></td><td>선택</td><td>표시용 메타데이터 (<code>presentation</code>: <code>modal</code> · <code>fullScreen</code> · <code>panel</code>)</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>HTML 모듈 manifest 예시 (URL 기반 · HTML 기반)</summary>
+        <pre>{
   "id": "second-youtube",
   "name": "YouTube",
   "version": "1.0.0",
-  "layer": "secondmod",
-  "roles": ["teacher", "student", "class"],
-  "author": "Bo-dock Community Sample",
-  "description": "수업 영상 및 교육 채널을 바로 시청하는 YouTube 웹 모듈 (세컨드파티 테스트 앱)",
+  "tier": "second",
+  "format": "flutter.BDM",
+  "category": "web",
+  "description": "수업 영상 및 교육 채널을 바로 시청하는 YouTube 웹 모듈",
   "url": "https://www.youtube.com",
-  "permissions": []
+  "permissions": [],
+  "modes": ["classroom", "teacher", "student"],
+  "developer": { "name": "Bo-dock Community", "github": "@hiJiwho" }
 }</pre>
-    </section>
+        <pre>{
+  "id": "my-html-module",
+  "name": "내 첫 HTML 모듈",
+  "version": "1.0.0",
+  "tier": "third",
+  "format": "web.BDM",
+  "entry": "index.html",
+  "permissions": ["storage", "toast"],
+  "modes": ["classroom", "teacher"],
+  "developer": "내 이름"
+}</pre>
+      </details>
 
-    <section>
-      <h2>2. Bo-dock JS Bridge API 레퍼런스 (<code>window.bodock</code>)</h2>
-      <p>세컨드파티 모듈은 <code>second-layer</code> 샌드박스 안에서 아래 API를 호출할 수 있습니다.</p>
-      <table>
-        <thead><tr><th>권한 (<code>permissions</code>)</th><th>심사 구분</th><th>사용 가능한 메서드 및 설명</th></tr></thead>
-        <tbody>
-          <tr><td><code>storage</code></td><td><span class="tag safe">자동 머지</span></td><td><code>bodock.storage.get(key)</code>, <code>set(key, val)</code>, <code>remove(key)</code> — 모듈 전용 로컬 저장소</td></tr>
-          <tr><td><code>theme</code></td><td><span class="tag safe">자동 머지</span></td><td><code>bodock.theme.get()</code> — 현재 다크/라이트 모드 및 액센트 컬러</td></tr>
-          <tr><td><code>toast</code></td><td><span class="tag safe">자동 머지</span></td><td><code>bodock.ui.toast(msg)</code> — Bo-dock 네이티브 토스트 메시지</td></tr>
-          <tr><td><code>sys.school</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-school', 'getProfile')</code> — 학교·학급·전용교실 정보</td></tr>
-          <tr><td><code>sys.neis</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-neis', 'getMeal' | 'getTimetable')</code> — NEIS 급식·시간표</td></tr>
-          <tr><td><code>sys.rtdb</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-rtdb', 'get' | 'set' | 'sendMealCall')</code> — 실시간 RTDB</td></tr>
-          <tr><td><code>sys.auth</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-auth', 'getSession')</code> — 현재 교사/교실 세션</td></tr>
-          <tr><td><code>sys.drive</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-drive', 'listFiles')</code> — Google Drive <code>bst-save</code> / <code>bst-pen</code></td></tr>
-          <tr><td><code>sys.net</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.net.fetch(url, opts)</code> — CORS 우회 네트워크 요청</td></tr>
-          <tr><td><code>sys.os</code></td><td><span class="tag review">수동 검수</span></td><td><code>bodock.call('sys-pdf', 'openPdf')</code> 등 시스템 뷰어/앱 호출</td></tr>
-        </tbody>
-      </table>
+      <details>
+        <summary>권한 매트릭스 &amp; 자동 머지 규칙</summary>
+        <ul>
+          <li><strong>안전 로컬 권한 (자동 머지)</strong>: <code>storage</code>, <code>theme</code>, <code>toast</code> (또는 빈 배열 <code>[]</code>)</li>
+          <li><strong>공개 API 권한 (needs-review)</strong>: <code>school</code>, <code>neis</code>, <code>timetable</code>, <code>kv</code></li>
+          <li><strong>금지 특권 권한 (needs-review, 자동 머지 불가)</strong>: <code>auth</code>, <code>cloud-core</code>, <code>class-messaging</code>, <code>os.*</code>, <code>sys.*</code>, <code>sys-*</code>, <code>store.ab</code>, <code>pen.engine</code>, <code>webview</code>, <code>fs</code>, <code>net</code>, <code>zip</code>, <code>crypto</code>, <code>ipc</code></li>
+        </ul>
+        <p>모듈은 <code>second-layer</code> 샌드박스 안에서 <code>BodockSDK</code>(<a href="https://sdk.bodock.753210.xyz/" target="_blank" rel="noopener">bodock-sdk</a> v2.0.0)를 통해 공개 API를 호출합니다. SDK와 CLI(<code>init</code>, <code>validate</code>, <code>dev</code>, <code>pack</code>)로 <code>.web.BDM</code>을 만들어 위 폴더에 넣으세요.</p>
+      </details>
 
-      <h3>HTML 모듈에서 API 호출 예시</h3>
-      <pre>&lt;script&gt;
-  async function loadData() {
-    // 1. 자동 통과 권한 (storage / toast)
-    await window.bodock.storage.set('lastOpened', Date.now());
-    window.bodock.ui.toast('모듈이 준비되었습니다!');
+      <details>
+        <summary>BodockSDK 브리지 API 호출 예시</summary>
+        <pre>&lt;script src="https://sdk.bodock.753210.xyz/bodock-sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  // 안전 로컬 권한 (자동 머지)
+  await BodockSDK.storage.set('lastOpened', Date.now());
+  BodockSDK.toast.show('모듈이 준비되었습니다!');
 
-    // 2. 시스템 API (manifest.json에 "sys.neis" 선언 필요)
-    const meal = await window.bodock.call('sys-neis', 'getMeal', {});
-    console.log(meal.dishes);
-  }
+  // 공개 API (manifest.json의 permissions에 선언 필요)
+  const profile = await BodockSDK.school.getProfile();     // "school"
+  const meal = await BodockSDK.neis.getMeal({ offsetDays: 0 });  // "neis"
+  const today = await BodockSDK.timetable.getToday();      // "timetable"
+  await BodockSDK.kv.set('last_topic', '체육 종목 투표');    // "kv"
 &lt;/script&gt;</pre>
+        <table>
+          <thead><tr><th>API</th><th>권한</th><th>심사</th></tr></thead>
+          <tbody>
+            <tr><td><code>BodockSDK.storage.*</code> · <code>theme.get()</code> · <code>toast.show()</code></td><td><code>storage</code> · <code>theme</code> · <code>toast</code></td><td><span class="tag2 safe">자동 머지</span></td></tr>
+            <tr><td><code>BodockSDK.school.getProfile()</code></td><td><code>school</code></td><td><span class="tag2 review">수동 검수</span></td></tr>
+            <tr><td><code>BodockSDK.neis.getMeal()</code> · <code>getMonthMeals()</code> · <code>getSchedule()</code></td><td><code>neis</code></td><td><span class="tag2 review">수동 검수</span></td></tr>
+            <tr><td><code>BodockSDK.timetable.getToday()</code> · <code>getWeek()</code></td><td><code>timetable</code></td><td><span class="tag2 review">수동 검수</span></td></tr>
+            <tr><td><code>BodockSDK.kv.get()</code> · <code>set()</code> · <code>remove()</code></td><td><code>kv</code></td><td><span class="tag2 review">수동 검수</span></td></tr>
+            <tr><td><code>BodockSDK.widget.*</code> (홈 위젯 모드)</td><td><code>widget.enabled: true</code></td><td><span class="tag2 safe">자동 머지</span></td></tr>
+            <tr><td><code>BodockSDK.os.openUrl()</code> · <code>openDeepLink()</code></td><td>—</td><td><span class="tag2 safe">안전</span></td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary>CLI로 새 모듈 만들기 — init → dev → validate → pack</summary>
+        <pre># 1. 새 모듈 스캐폴딩 (접두사 없는 고유 ID)
+npx bodock-sdk init my-class-timer --type=html --name="우리 반 타이머"
+
+# 2. 로컬 핫 리로드 개발 서버 (Bodock 없이 Mock 모드)
+npx bodock-sdk dev ./my-class-timer --port=4173
+
+# 3. 매니페스트·권한 검증
+npx bodock-sdk validate ./my-class-timer
+
+# 4. .web.BDM 패키징 + SHA-256 + registry.json 스니펫 출력
+npx bodock-sdk pack ./my-class-timer</pre>
+        <p>패킹 결과 <code>my-class-timer.web.BDM</code>이 만들어지면 <code>third/my-class-timer.web.BDM</code>와 <code>third/my-class-timer/</code> 폴더를 함께 PR에 넣습니다. SDK 전체 번들(ZIP)은 <a href="https://sdk.bodock.753210.xyz/">sdk.bodock.753210.xyz</a>에서 받을 수 있습니다.</p>
+      </details>
     </section>
 
-    <section>
-      <h2>3. 현재 등록된 스토어 레지스트리 (<code>registry.json</code> 실시간)</h2>
-      <div class="grid" id="grid">불러오는 중...</div>
-    </section>
+    <footer>
+      <div>Bo-dock Store · <a href="https://store.bodock.753210.xyz/registry.json">store.bodock.753210.xyz/registry.json</a> · 미러 <a href="https://hijiwho.github.io/Bodock-store/">hijiwho.github.io/Bodock-store</a></div>
+      <div>© 2026 Bodock Project · <a href="https://github.com/hiJiwho/Bodock-store">hiJiwho/Bodock-store</a></div>
+    </footer>
   </div>
+
+  <div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal" id="modal"></div>
+  </div>
+  <div class="toast-msg" id="toast"></div>
+
   <script>
-    const ROLE_LABELS = { teacher: '교사', student: '학생', class: '교실' };
-    fetch('./registry.json').then(r => r.json()).then(reg => {
-      document.getElementById('grid').innerHTML = (reg.modules || []).map(m => {
-        const roleBadges = Array.isArray(m.roles) && m.roles.length
-          ? `<div style="margin-top:8px">${m.roles.map(r => `<span class="tag role">${ROLE_LABELS[r] || r}</span>`).join('')}</div>`
-          : '';
-        return `
-          <div class="mod-card">
-            <span class="tag ${m.layer === 'firstmod' ? 'safe' : 'review'}">${m.layer === 'firstmod' ? '1st-Party' : '2nd-Party'} · v${m.version}</span>
-            <h3 style="margin:8px 0 4px">${m.name}</h3>
-            <p style="font-size:12px">${m.description || ''}</p>
-            ${roleBadges}
-          </div>
-        `;
+  (function () {
+    'use strict';
+
+    var REPO = 'https://github.com/hiJiwho/Bodock-store';
+    var TIER_ORDER = { system: 0, first: 1, second: 2, third: 3 };
+    var TIER_META = {
+      system: { label: '시스템 (코어)', badge: 'system' },
+      first: { label: '1st-Party (공식)', badge: 'first' },
+      second: { label: '2nd-Party (커뮤니티 · Flutter)', badge: 'second' },
+      third: { label: '3rd-Party (커뮤니티 · 웹)', badge: 'third' }
+    };
+    var MODE_LABELS = { classroom: '교실', teacher: '교사', student: '학생', class: '학급' };
+    var CATEGORY_LABELS = { classroom: '교실', tools: '도구', web: '웹', productivity: '생산성', system: '시스템', media: '미디어', assessment: '평가' };
+
+    var state = { modules: [], query: '', tier: 'all', sort: 'tier' };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function fmtBytes(n) {
+      var b = Number(n) || 0;
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+    function fmtDate(iso) {
+      if (!iso) return '';
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+    function toast(msg) {
+      var el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(function () { el.classList.remove('show'); }, 1600);
+    }
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('복사되었습니다'); }, function () { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast('복사되었습니다');
+      } catch (e) { toast('복사에 실패했습니다'); }
+    }
+    function developerName(m) {
+      if (!m.developer) return '';
+      if (typeof m.developer === 'string') return m.developer;
+      return m.developer.name || m.developer.github || '';
+    }
+    function matchesQuery(m, q) {
+      if (!q) return true;
+      var hay = [
+        m.id, m.name, m.description, m.category, m.tier, m.format,
+        developerName(m),
+        (Array.isArray(m.permissions) ? m.permissions.join(' ') : ''),
+        (Array.isArray(m.modes) ? m.modes.join(' ') : '')
+      ].join(' ').toLowerCase();
+      var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < terms.length; i++) {
+        if (hay.indexOf(terms[i]) === -1) return false;
+      }
+      return true;
+    }
+    function filtered() {
+      var out = state.modules.filter(function (m) {
+        if (state.tier !== 'all' && m.tier !== state.tier) return false;
+        return matchesQuery(m, state.query);
+      });
+      out.sort(function (a, b) {
+        if (state.sort === 'name') return String(a.name || a.id).localeCompare(String(b.name || b.id), 'ko');
+        if (state.sort === 'size') return (Number(b.sizeBytes) || 0) - (Number(a.sizeBytes) || 0);
+        if (state.sort === 'updated') return cmpVersion(b.version, a.version) || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+        var t = (TIER_ORDER[a.tier] != null ? TIER_ORDER[a.tier] : 9) - (TIER_ORDER[b.tier] != null ? TIER_ORDER[b.tier] : 9);
+        return t || String(a.name || a.id).localeCompare(String(b.name || b.id), 'ko');
+      });
+      return out;
+    }
+    function cmpVersion(a, b) {
+      var pa = String(a || '0').split(/[.+-]/).map(function (x) { return parseInt(x, 10) || 0; });
+      var pb = String(b || '0').split(/[.+-]/).map(function (x) { return parseInt(x, 10) || 0; });
+      for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+        var d = (pa[i] || 0) - (pb[i] || 0);
+        if (d) return d;
+      }
+      return 0;
+    }
+    function tierBadge(tier) {
+      var meta = TIER_META[tier] || { label: tier || '기타', badge: 'ghost' };
+      return '<span class="badge ' + meta.badge + '">' + esc(meta.label) + '</span>';
+    }
+
+    function renderStats(reg) {
+      var mods = state.modules;
+      function count(t) { return mods.filter(function (m) { return m.tier === t; }).length; }
+      var html = '';
+      html += '<div class="stat"><div class="n">' + mods.length + '</div><div class="l">전체 모듈</div></div>';
+      html += '<div class="stat system"><div class="n">' + count('system') + '</div><div class="l">시스템 · .sys.BDM</div></div>';
+      html += '<div class="stat first"><div class="n">' + count('first') + '</div><div class="l">1st-Party · .flutter.BDM</div></div>';
+      html += '<div class="stat second"><div class="n">' + count('second') + '</div><div class="l">2nd-Party · .flutter.BDM</div></div>';
+      html += '<div class="stat third"><div class="n">' + count('third') + '</div><div class="l">3rd-Party · .web.BDM</div></div>';
+      $('stats').innerHTML = html;
+      var ua = $('updated-at');
+      if (ua) ua.textContent = '업데이트 ' + fmtDate(reg.generatedAt) + ' · ' + mods.length + '개 모듈';
+    }
+
+    function renderChips() {
+      var counts = { all: state.modules.length };
+      state.modules.forEach(function (m) { if (m.tier) counts[m.tier] = (counts[m.tier] || 0) + 1; });
+      var items = [{ key: 'all', label: '전체' }, { key: 'system', label: '시스템' }, { key: 'first', label: '1st-Party' }, { key: 'second', label: '2nd-Party' }, { key: 'third', label: '3rd-Party' }];
+      $('tier-chips').innerHTML = items.map(function (it) {
+        var active = state.tier === it.key ? ' active' : '';
+        return '<button type="button" class="chip' + active + '" data-tier="' + it.key + '" role="tab" aria-selected="' + (state.tier === it.key) + '">' + esc(it.label) + '<span class="cnt">' + (counts[it.key] || 0) + '</span></button>';
       }).join('');
+      Array.prototype.forEach.call($('tier-chips').querySelectorAll('.chip'), function (btn) {
+        btn.addEventListener('click', function () {
+          state.tier = btn.getAttribute('data-tier') || 'all';
+          renderChips();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      var list = filtered();
+      var total = state.modules.length;
+      $('result-line').innerHTML = (state.query || state.tier !== 'all')
+        ? '검색 결과 <strong>' + list.length + '</strong> / ' + total + '개 모듈'
+        : '전체 <strong>' + total + '</strong>개 모듈 · 카드를 누르면 상세 정보가 열립니다';
+      if (!list.length) {
+        $('grid').innerHTML = '<div class="empty">조건에 맞는 모듈이 없습니다.<br>검색어를 지우거나 다른 카테고리를 선택해 보세요.</div>';
+        return;
+      }
+      $('grid').innerHTML = list.map(function (m) {
+        var modes = (Array.isArray(m.modes) ? m.modes : []).map(function (x) { return MODE_LABELS[x] || x; });
+        var tags = [];
+        if (m.format) tags.push(m.format);
+        if (m.category) tags.push(CATEGORY_LABELS[m.category] || m.category);
+        modes.forEach(function (x) { tags.push(x); });
+        if (Array.isArray(m.permissions) && m.permissions.length) tags.push('권한 ' + m.permissions.length + '개');
+        var perms = (Array.isArray(m.permissions) ? m.permissions : []).slice(0, 6).map(function (p) { return '<span class="tag">' + esc(p) + '</span>'; }).join('');
+        return '<article class="mod-card" tabindex="0" role="button" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 상세 보기">' +
+          '<div class="card-top">' + tierBadge(m.tier) + '<span style="display:flex;gap:6px">' + (m.hasWidget ? '<span class="badge widget">위젯</span>' : '') + '<span class="badge ghost">v' + esc(m.version) + '</span></span></div>' +
+          '<h3>' + esc(m.name || m.id) + '</h3>' +
+          '<div class="id">' + esc(m.id) + '</div>' +
+          '<p class="desc">' + esc(m.description || '') + '</p>' +
+          '<div class="tags">' + tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+          '<div class="tags">' + perms + '</div>' +
+          '<div class="card-actions">' +
+            '<a class="btn solid grow" href="' + esc(m.url || '#') + '" target="_blank" rel="noopener" data-stop="1">' + (m.url ? '설치 파일 받기' : '레지스트리만') + '</a>' +
+            '<button type="button" class="btn" data-detail="' + esc(m.id) + '">상세</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+
+    function openDetail(id) {
+      var m = null;
+      for (var i = 0; i < state.modules.length; i++) { if (state.modules[i].id === id) { m = state.modules[i]; break; } }
+      if (!m) return;
+      var perms = Array.isArray(m.permissions) && m.permissions.length
+        ? m.permissions.map(function (p) { return '<code>' + esc(p) + '</code>'; }).join(' ')
+        : '<span style="color:var(--muted)">없음</span>';
+      var modes = Array.isArray(m.modes) && m.modes.length
+        ? m.modes.map(function (x) { return esc(MODE_LABELS[x] || x); }).join(' · ')
+        : '—';
+      var rows = [
+        ['티어', tierBadge(m.tier) + ' <span style="color:var(--muted);font-size:12px">' + esc(TIER_META[m.tier] ? '' : '') + '</span>'],
+        ['ID', '<span class="mono">' + esc(m.id) + '</span>'],
+        ['버전', 'v' + esc(m.version)],
+        ['포맷', esc(m.format || '—')],
+        ['카테고리', esc(CATEGORY_LABELS[m.category] || m.category || '일반')],
+        ['모드', modes],
+        ['권한', perms],
+        ['홈 위젯', m.hasWidget ? '지원 (' + esc((m.widget && m.widget.entry) || (m.widgets && m.widgets[0] && m.widgets[0].entry) || '위젯') + ')' : '없음'],
+        ['개발자', esc(developerName(m) || '—') + (m.developer && typeof m.developer === 'object' && m.developer.github ? ' <span class="mono">' + esc(m.developer.github) + '</span>' : '')],
+        ['진입점', '<span class="mono">' + esc(m.entry || m.entryLibrary || '—') + '</span>'],
+        ['크기', fmtBytes(m.sizeBytes) + (m.sizeBytes ? ' (' + Number(m.sizeBytes).toLocaleString('ko-KR') + ' bytes)' : '')],
+        ['암호화', m.encrypted ? '예' : '아니오'] + (m.required ? ' · 필수 모듈' : ''),
+        ['SHA-256', m.sha256 ? '<span class="mono">' + esc(m.sha256) + '</span>' : '—']
+      ];
+      $('modal').innerHTML =
+        '<div class="modal-head"><div><h2 id="modal-title">' + esc(m.name || m.id) + '</h2><div class="mono" style="color:var(--muted)">' + esc(m.id) + ' · v' + esc(m.version) + '</div></div><button type="button" class="modal-close" id="modal-close" aria-label="닫기">✕</button></div>' +
+        '<p style="margin-top:12px;color:#cbd5e1">' + esc(m.description || '') + '</p>' +
+        '<dl class="kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+        (m.url ? '<pre style="white-space:pre-wrap;word-break:break-all">' + esc(m.url) + '</pre>' : '') +
+        '<div class="btn-row">' +
+          (m.url ? '<a class="btn solid" href="' + esc(m.url) + '" target="_blank" rel="noopener">설치 파일(.BDM) 다운로드</a>' : '') +
+          (m.url ? '<button type="button" class="btn" id="copy-url">다운로드 URL 복사</button>' : '') +
+          '<button type="button" class="btn" id="copy-entry">레지스트리 항목(JSON) 복사</button>' +
+          '<a class="btn" href="' + REPO + '/tree/main/' + encodeURIComponent(m.tier || 'third') + '/' + encodeURIComponent(m.id) + '" target="_blank" rel="noopener">소스 폴더 보기</a>' +
+        '</div>' +
+        '<p style="font-size:12px;color:var(--muted);margin-top:8px">설치: Bodock 앱 → <strong>Bodock 스토어</strong>에서 검색해 설치하거나, 위 <code>.BDM</code> 파일을 받아 수동 설치할 수 있습니다.</p>';
+      $('backdrop').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      var close = $('modal-close');
+      if (close) close.focus();
+      if (close) close.addEventListener('click', closeDetail);
+      var cu = $('copy-url');
+      if (cu) cu.addEventListener('click', function () { copyText(m.url); });
+      var ce = $('copy-entry');
+      if (ce) ce.addEventListener('click', function () { copyText(JSON.stringify(m, null, 2)); });
+    }
+    function closeDetail() {
+      $('backdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Event delegation
+    $('grid').addEventListener('click', function (ev) {
+      var stop = ev.target.closest ? ev.target.closest('[data-stop]') : null;
+      if (stop) return;
+      var detail = ev.target.closest ? ev.target.closest('[data-detail]') : null;
+      if (detail) { ev.stopPropagation(); openDetail(detail.getAttribute('data-detail')); return; }
+      var card = ev.target.closest ? ev.target.closest('.mod-card') : null;
+      if (card) openDetail(card.getAttribute('data-id'));
     });
+    $('grid').addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var card = ev.target.closest ? ev.target.closest('.mod-card') : null;
+      if (card) { ev.preventDefault(); openDetail(card.getAttribute('data-id')); }
+    });
+    $('backdrop').addEventListener('click', function (ev) { if (ev.target === $('backdrop')) closeDetail(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('backdrop').classList.contains('open')) closeDetail(); });
+
+    $('search').addEventListener('input', function (ev) {
+      state.query = String(ev.target.value || '').trim();
+      renderGrid();
+    });
+    $('sort').addEventListener('change', function (ev) {
+      state.sort = ev.target.value;
+      renderGrid();
+    });
+    var cm = $('copy-manifest');
+    if (cm) cm.addEventListener('click', function () { copyText($('manifest-example').textContent); });
+
+    fetch('./registry.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (reg) {
+        state.modules = Array.isArray(reg.modules) ? reg.modules : [];
+        renderStats(reg);
+        renderChips();
+        renderGrid();
+      })
+      .catch(function (err) {
+        $('result-line').textContent = 'registry.json을 불러오지 못했습니다: ' + err.message;
+        $('grid').innerHTML = '<div class="empty">레지스트리를 불러올 수 없습니다. <a href="./registry.json">registry.json 직접 열기</a></div>';
+      });
+  })();
   </script>
 </body>
 </html>
