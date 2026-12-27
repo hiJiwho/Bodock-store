@@ -44,11 +44,16 @@
     .search-row input[type="search"]:focus { border-color: var(--accent); }
     select { background: #030712; color: var(--text); border: 1px solid var(--border2); border-radius: 12px; padding: 11px 12px; font-size: 13px; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .chip { border: 1px solid var(--border2); background: #030712; color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; cursor: pointer; font-weight: 600; }
+    .chips + .chips { margin-top: 8px; }
+    .chip { border: 1px solid var(--border2); background: #030712; color: var(--muted); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; cursor: pointer; font-weight: 600; white-space: nowrap; }
     .chip:hover { color: var(--text); border-color: var(--accent); }
     .chip.active { background: rgba(0,245,212,.12); color: var(--accent); border-color: var(--accent); }
     .chip .cnt { opacity: .7; font-weight: 500; margin-left: 4px; }
     .result-line { margin: 0 2px 12px; color: var(--muted); font-size: 12.5px; }
+    .stub-banner { display: block; background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.35); border-left: 4px solid var(--amber); border-radius: 14px; padding: 11px 14px; margin: -6px 0 18px; color: #fde68a; font-size: 12.5px; line-height: 1.6; }
+    .stub-banner[hidden] { display: none; }
+    .stub-banner strong { color: #fcd34d; }
+    .stub-banner a { font-weight: 700; }
 
     /* Grid */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
@@ -63,6 +68,9 @@
     .badge.third { background: #052e16; color: #86efac; border-color: #166534; }
     .badge.ghost { background: #030712; color: var(--muted); border-color: var(--border); font-weight: 600; }
     .badge.widget { background: #3b0764; color: #e9d5ff; border-color: #6b21a8; }
+    .badge.stub { background: #1c1917; color: #fcd34d; border: 1px dashed #b45309; cursor: help; }
+    .badge.stub:hover { border-color: #f59e0b; color: #fde68a; }
+    .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
     .mod-card h3 { font-size: 16px; letter-spacing: -0.01em; }
     .mod-card .id { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
     .mod-card p.desc { font-size: 13px; color: #cbd5e1; flex: 1; }
@@ -119,6 +127,11 @@
     .kv dt { color: var(--muted); }
     .kv dd { color: #e2e8f0; word-break: break-all; }
     .mono { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 12px; }
+    .stub-note { margin-top: 12px; background: #1c1405; border: 1px solid #a16207; border-left: 4px solid var(--amber); border-radius: 12px; padding: 12px 14px; }
+    .stub-note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .stub-note-title { font-size: 12.5px; font-weight: 700; color: #fde68a; }
+    .stub-note-text { font-size: 12.5px; color: #e2e8f0; line-height: 1.55; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .stub-note-link { font-size: 12px; margin: 0; }
     .toast-msg { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #111827; border: 1px solid var(--accent); color: var(--text); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 90; }
     .toast-msg.show { opacity: 1; }
 
@@ -144,12 +157,14 @@
         <a class="pill" href="#catalog">모듈 카탈로그</a>
         <a class="pill" href="#submit">PR 제출</a>
         <a class="pill" href="#guide">개발자 가이드</a>
+        <a class="pill" id="nav-sysmod" href="./SYSMOD_STATUS.md" target="_blank" rel="noopener" title="docs/SYSMOD_STATUS.md — 시스템 모듈 스텁 현황과 교체 로드맵">스텁 현황</a>
         <a class="pill" href="./registry.json">registry.json</a>
         <a class="pill primary" id="nav-github" href="https://github.com/hiJiwho/Bodock-store" target="_blank" rel="noopener">GitHub 저장소</a>
       </nav>
     </header>
 
     <div class="stats" id="stats" aria-label="모듈 통계"></div>
+    <div class="stub-banner" id="stub-banner" hidden></div>
 
     <div class="toolbar" id="catalog">
       <div class="search-row">
@@ -162,6 +177,7 @@
         </select>
       </div>
       <div class="chips" id="tier-chips" role="tablist" aria-label="카테고리 (4-Tier)"></div>
+      <div class="chips" id="kind-chips" role="tablist" aria-label="모듈 구분 필터 (전체 / 일반 앱 / 호스트 내장)"></div>
     </div>
     <div class="result-line" id="result-line">불러오는 중…</div>
     <div class="grid" id="grid" aria-live="polite"></div>
@@ -337,7 +353,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
     </section>
 
     <footer>
-      <div>Bo-dock Store · <a href="https://store.bodock.753210.xyz/registry.json">store.bodock.753210.xyz/registry.json</a> · 미러 <a href="https://hijiwho.github.io/Bodock-store/">hijiwho.github.io/Bodock-store</a></div>
+      <div>Bo-dock Store · <a href="https://store.bodock.753210.xyz/registry.json">store.bodock.753210.xyz/registry.json</a> · 미러 <a href="https://hijiwho.github.io/Bodock-store/">hijiwho.github.io/Bodock-store</a> · <a href="./SYSMOD_STATUS.md">SYSMOD_STATUS.md</a></div>
       <div>© 2026 Bodock Project · <a href="https://github.com/hiJiwho/Bodock-store">hiJiwho/Bodock-store</a></div>
     </footer>
   </div>
@@ -365,7 +381,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
     var SEARCH_PLACEHOLDER_FULL = '모듈 이름 · ID · 설명 · 권한 검색 (예: 타이머, neis, 위젯)';
     var SEARCH_PLACEHOLDER_COMPACT = '모듈 검색 (예: 타이머, neis, 위젯)';
 
-    var state = { modules: [], query: '', tier: 'all', sort: 'tier' };
+    var state = { modules: [], query: '', tier: 'all', kind: 'all', sort: 'tier' };
 
     function $(id) { return document.getElementById(id); }
     function esc(v) {
@@ -420,6 +436,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
       if (!q) return true;
       var hay = [
         m.id, m.name, m.tagline, m.description, m.category, m.tier, m.format,
+        m.stubNote,
         developerName(m),
         (Array.isArray(m.permissions) ? m.permissions.join(' ') : ''),
         (Array.isArray(m.modes) ? m.modes.join(' ') : '')
@@ -433,6 +450,8 @@ npx bodock-sdk pack ./my-class-timer</pre>
     function filtered() {
       var out = state.modules.filter(function (m) {
         if (state.tier !== 'all' && m.tier !== state.tier) return false;
+        if (state.kind === 'host' && !isHostEmbedded(m)) return false;
+        if (state.kind === 'app' && isHostEmbedded(m)) return false;
         return matchesQuery(m, state.query);
       });
       out.sort(function (a, b) {
@@ -469,6 +488,21 @@ npx bodock-sdk pack ./my-class-timer</pre>
     function tierBadge(tier) {
       var meta = TIER_META[tier] || { badge: 'ghost' };
       return '<span class="badge ' + meta.badge + '">' + esc(tierLabel(tier)) + '</span>';
+    }
+    // Track 81: system-module stub transparency (stub / implementedByHost / stubNote).
+    function isHostEmbedded(m) {
+      return Boolean(m) && (m.implementedByHost === true || m.stub === true);
+    }
+    function stubLabel(m) {
+      if (m && m.stub === true) return m.implementedByHost === true ? '스텁 · 호스트 내장' : '스텁';
+      if (m && m.implementedByHost === true) return '호스트 내장';
+      return '';
+    }
+    function stubBadge(m) {
+      var label = stubLabel(m);
+      if (!label) return '';
+      var tip = (m.stubNote || '실제 동작은 Bodock 호스트가 제공합니다.') + ' — docs/SYSMOD_STATUS.md';
+      return '<span class="badge stub" data-stub="' + (m.stub === true ? 'true' : 'false') + '" title="' + esc(tip) + '">' + esc(label) + '</span>';
     }
     function uniqStrings(list) {
       var seen = {};
@@ -508,6 +542,19 @@ npx bodock-sdk pack ./my-class-timer</pre>
       $('stats').innerHTML = html;
       var ua = $('updated-at');
       if (ua) ua.textContent = '업데이트 ' + fmtDate(reg.generatedAt) + ' · ' + mods.length + '개 모듈';
+      var sb = $('stub-banner');
+      if (sb) {
+        var stubs = mods.filter(function (m) { return m.stub === true; });
+        var hosts = mods.filter(isHostEmbedded);
+        if (stubs.length || hosts.length) {
+          var sysTotal = mods.filter(function (m) { return m.tier === 'system'; }).length;
+          sb.hidden = false;
+          sb.innerHTML = '⚠️ 시스템 모듈 ' + sysTotal + '개 중 <strong>' + stubs.length + '개</strong>가 자리표시자 <strong>스텁</strong>이고, <strong>' + hosts.length + '개</strong>는 실제 동작을 Bodock 호스트가 제공(호스트 내장)합니다. 카드의 <strong>‘스텁 · 호스트 내장’</strong> 배지에 마우스를 올리면 상세 안내가 표시됩니다. <a href="./SYSMOD_STATUS.md" target="_blank" rel="noopener">스텁 현황·교체 로드맵 (SYSMOD_STATUS.md)</a>';
+        } else {
+          sb.hidden = true;
+          sb.innerHTML = '';
+        }
+      }
     }
 
     function renderChips() {
@@ -525,12 +572,26 @@ npx bodock-sdk pack ./my-class-timer</pre>
           renderGrid();
         });
       });
+      var kcounts = { all: state.modules.length, app: 0, host: 0 };
+      state.modules.forEach(function (m) { if (isHostEmbedded(m)) kcounts.host += 1; else kcounts.app += 1; });
+      var kitems = [{ key: 'all', label: '전체' }, { key: 'app', label: '일반 앱' }, { key: 'host', label: '호스트 내장' }];
+      $('kind-chips').innerHTML = kitems.map(function (it) {
+        var active = state.kind === it.key ? ' active' : '';
+        return '<button type="button" class="chip' + active + '" data-kind="' + it.key + '" role="tab" aria-selected="' + (state.kind === it.key) + '">' + esc(it.label) + '<span class="cnt">' + (kcounts[it.key] || 0) + '</span></button>';
+      }).join('');
+      Array.prototype.forEach.call($('kind-chips').querySelectorAll('.chip'), function (btn) {
+        btn.addEventListener('click', function () {
+          state.kind = btn.getAttribute('data-kind') || 'all';
+          renderChips();
+          renderGrid();
+        });
+      });
     }
 
     function renderGrid() {
       var list = filtered();
       var total = state.modules.length;
-      $('result-line').innerHTML = (state.query || state.tier !== 'all')
+      $('result-line').innerHTML = (state.query || state.tier !== 'all' || state.kind !== 'all')
         ? '검색 결과 <strong>' + list.length + '</strong> / ' + total + '개 모듈'
         : '전체 <strong>' + total + '</strong>개 모듈 · 카드를 누르면 상세 정보가 열립니다';
       if (!list.length) {
@@ -547,7 +608,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
         tags = uniqStrings(tags);
         var perms = (Array.isArray(m.permissions) ? m.permissions : []).slice(0, 6).map(function (p) { return '<span class="tag">' + esc(p) + '</span>'; }).join('');
         return '<article class="mod-card" tabindex="0" role="button" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 상세 보기">' +
-          '<div class="card-top">' + tierBadge(m.tier) + '<span style="display:flex;gap:6px">' + (m.hasWidget ? '<span class="badge widget">위젯</span>' : '') + '<span class="badge ghost">v' + esc(m.version) + '</span></span></div>' +
+          '<div class="card-top"><span class="card-badges">' + tierBadge(m.tier) + stubBadge(m) + '</span><span style="display:flex;gap:6px;flex:none">' + (m.hasWidget ? '<span class="badge widget">위젯</span>' : '') + '<span class="badge ghost">v' + esc(m.version) + '</span></span></div>' +
           '<h3>' + esc(m.name || m.id) + '</h3>' +
           (m.tagline ? '<p class="tagline">' + esc(m.tagline) + '</p>' : '') +
           '<div class="id">' + esc(m.id) + '</div>' +
@@ -588,11 +649,21 @@ npx bodock-sdk pack ./my-class-timer</pre>
         ['SHA-256', m.sha256 ? '<span class="mono">' + esc(m.sha256) + '</span>' : '—']
       ];
       var src = sourceLink(m);
+      var stubHtml = '';
+      if (isHostEmbedded(m)) {
+        var sTitle = m.stub === true ? '자리표시자 스텁 — 실제 동작은 Bodock 호스트가 제공합니다' : '호스트 내장 구현 — 실제 동작은 Bodock 호스트가 제공합니다';
+        stubHtml = '<div class="stub-note" id="modal-stub-note">' +
+          '<div class="stub-note-head"><span class="badge stub" title="' + esc((m.stubNote || '호스트 내장 모듈') + ' — docs/SYSMOD_STATUS.md') + '">' + esc(stubLabel(m)) + '</span><span class="stub-note-title">' + esc(sTitle) + '</span></div>' +
+          (m.stubNote ? '<p class="stub-note-text">' + esc(m.stubNote) + '</p>' : '') +
+          '<p class="stub-note-link"><a href="./SYSMOD_STATUS.md" target="_blank" rel="noopener">스텁 현황·교체 로드맵 (SYSMOD_STATUS.md)</a> · <a href="' + REPO + '/blob/main/docs/SYSMOD_STATUS.md" target="_blank" rel="noopener">GitHub에서 보기</a></p>' +
+        '</div>';
+      }
       $('modal').innerHTML =
         '<div class="modal-head"><div><h2 id="modal-title">' + esc(m.name || m.id) + '</h2>' +
         (m.tagline ? '<p class="tagline" style="color:var(--accent);font-size:13px;font-weight:600;margin-top:2px">' + esc(m.tagline) + '</p>' : '') +
         '<div class="mono" style="color:var(--muted)">' + esc(m.id) + ' · v' + esc(m.version) + '</div></div><button type="button" class="modal-close" id="modal-close" aria-label="닫기">✕</button></div>' +
         '<p style="margin-top:12px;color:#cbd5e1">' + esc(m.description || '') + '</p>' +
+        stubHtml +
         '<dl class="kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
         (m.url ? '<pre style="white-space:pre-wrap;word-break:break-all">' + esc(m.url) + '</pre>' : '') +
         '<div class="btn-row">' +
