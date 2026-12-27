@@ -6,6 +6,7 @@
   <title>Bo-dock Store — 모듈 카탈로그 &amp; 개발자 가이드</title>
   <meta name="description" content="Bo-dock 공식 4-Tier 모듈 스토어. registry.json 실시간 카탈로그 · 카테고리/검색 · 모듈 상세 · .BDM 설치 링크 · 외부 개발자 PR 제출 가이드." />
   <link rel="canonical" href="https://store.bodock.753210.xyz/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMwMGY1ZDQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjVjZjYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjMyIiB5PSI0NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDAiIGZvbnQtd2VpZ2h0PSI5MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMwQjBGMTkiPkI8L3RleHQ+PC9zdmc+" />
   <style>
     :root {
       --bg: #0B0F19; --card: #111827; --card2: #0F1626; --border: #1f2937; --border2: #2b3a52;
@@ -39,7 +40,7 @@
     /* Toolbar */
     .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px 18px; margin-bottom: 18px; position: sticky; top: 8px; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
     .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .search-row input[type="search"] { flex: 1; min-width: 220px; background: #030712; color: var(--text); border: 1px solid var(--border2); border-radius: 12px; padding: 12px 14px; font-size: 14px; outline: none; }
+    .search-row input[type="search"] { flex: 1 1 220px; min-width: 220px; background: #030712; color: var(--text); border: 1px solid var(--border2); border-radius: 12px; padding: 12px 14px; font-size: 14px; outline: none; }
     .search-row input[type="search"]:focus { border-color: var(--accent); }
     select { background: #030712; color: var(--text); border: 1px solid var(--border2); border-radius: 12px; padding: 11px 12px; font-size: 13px; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -123,7 +124,7 @@
 
     @media (max-width: 640px) {
       .toolbar { position: static; }
-      .search-row input[type="search"] { min-width: 0; width: 100%; }
+      .search-row input[type="search"] { flex: 1 1 100%; min-width: 0; width: 100%; }
       .kv { grid-template-columns: 1fr; }
       .kv dt { margin-top: 6px; }
     }
