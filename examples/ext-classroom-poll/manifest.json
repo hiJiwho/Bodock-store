@@ -1,13 +1,17 @@
 {
   "id": "ext-classroom-poll",
   "name": "실시간 학급 투표",
-  "version": "0.7.0.0",
-  "layer": "secondmod",
+  "version": "1.0.0",
+  "tier": "third",
+  "format": "web.BDM",
   "presentation": "modal",
-  "developer": "Bo-dock Community",
-  "roles": [
+  "developer": {
+    "name": "Bo-dock Community",
+    "github": "@hiJiwho"
+  },
+  "modes": [
+    "classroom",
     "teacher",
-    "class",
     "student"
   ],
   "category": "classroom",
@@ -19,6 +23,5 @@
     "toast"
   ],
   "icon": "poll",
-  "brandColor": "#06B6D4",
-  "brandColorEnd": "#3B82F6"
+  "accentColor": "#06B6D4"
 }
