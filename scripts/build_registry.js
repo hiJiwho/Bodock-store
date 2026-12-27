@@ -30,6 +30,12 @@ const TIER_CONFIGS = [
   { tier: 'third', ext: '.web.BDM', format: 'web.BDM', encrypted: false, defaultRequired: false }
 ];
 
+// Store card subtitles (tagline) kept for standalone modules.
+// cloud-core: R51 (291e454d) fixed brand tagline mirrored from the Bodock app store.
+const MODULE_TAGLINES = {
+  'cloud-core': 'Google Drive · RTDB 실시간 클라우드 동기화 코어'
+};
+
 function sha256File(filePath) {
   const buf = fs.readFileSync(filePath);
   return {
@@ -127,6 +133,7 @@ function scanTier(cfg, prevIndex) {
     const item = {
       id,
       name: manifest.name || id,
+      ...(manifest.tagline ? { tagline: manifest.tagline } : {}),
       description: manifest.description || '',
       version: manifest.version || '1.0.0',
       tier: cfg.tier,
@@ -181,10 +188,13 @@ function scanTier(cfg, prevIndex) {
       ? false
       : Boolean(prev.hasWidget || (prev.widget && prev.widget.enabled === true) || hasWidgetsArr);
 
+    const tagline = MODULE_TAGLINES[id] || prev.tagline;
+
     const item = {
       id,
       ...(prev.package ? { package: prev.package } : {}),
       name: prev.name || id,
+      ...(tagline ? { tagline } : {}),
       description: prev.description || '',
       version: prev.version || '2.0.0',
       tier: cfg.tier,

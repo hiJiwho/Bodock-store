@@ -65,6 +65,7 @@
     .mod-card h3 { font-size: 16px; letter-spacing: -0.01em; }
     .mod-card .id { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
     .mod-card p.desc { font-size: 13px; color: #cbd5e1; flex: 1; }
+    .mod-card p.tagline { font-size: 12.5px; color: var(--accent); font-weight: 600; letter-spacing: -0.01em; }
     .tags { display: flex; gap: 6px; flex-wrap: wrap; }
     .tag { font-size: 11px; color: var(--muted); background: #030712; border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
     .card-actions { display: flex; gap: 8px; margin-top: 4px; }
@@ -122,6 +123,7 @@
 
     @media (max-width: 640px) {
       .toolbar { position: static; }
+      .search-row input[type="search"] { min-width: 0; width: 100%; }
       .kv { grid-template-columns: 1fr; }
       .kv dt { margin-top: 6px; }
     }
@@ -353,11 +355,14 @@ npx bodock-sdk pack ./my-class-timer</pre>
     var TIER_META = {
       system: { label: '시스템 (코어)', badge: 'system' },
       first: { label: '1st-Party (공식)', badge: 'first' },
-      second: { label: '2nd-Party (커뮤니티 · Flutter)', badge: 'second' },
-      third: { label: '3rd-Party (커뮤니티 · 웹)', badge: 'third' }
+      second: { label: '2nd-Party (커뮤니티 · %FMT%)', badge: 'second' },
+      third: { label: '3rd-Party (커뮤니티 · %FMT%)', badge: 'third' }
     };
+    var FORMAT_NICKS = { 'sys.BDM': '코어', 'flutter.BDM': 'Flutter', 'web.BDM': '웹' };
     var MODE_LABELS = { classroom: '교실', teacher: '교사', student: '학생', class: '학급' };
     var CATEGORY_LABELS = { classroom: '교실', tools: '도구', web: '웹', productivity: '생산성', system: '시스템', media: '미디어', assessment: '평가' };
+    var SEARCH_PLACEHOLDER_FULL = '모듈 이름 · ID · 설명 · 권한 검색 (예: 타이머, neis, 위젯)';
+    var SEARCH_PLACEHOLDER_COMPACT = '모듈 검색 (예: 타이머, neis, 위젯)';
 
     var state = { modules: [], query: '', tier: 'all', sort: 'tier' };
 
@@ -413,7 +418,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
     function matchesQuery(m, q) {
       if (!q) return true;
       var hay = [
-        m.id, m.name, m.description, m.category, m.tier, m.format,
+        m.id, m.name, m.tagline, m.description, m.category, m.tier, m.format,
         developerName(m),
         (Array.isArray(m.permissions) ? m.permissions.join(' ') : ''),
         (Array.isArray(m.modes) ? m.modes.join(' ') : '')
@@ -447,20 +452,58 @@ npx bodock-sdk pack ./my-class-timer</pre>
       }
       return 0;
     }
+    function tierFormats(tier) {
+      var out = [];
+      state.modules.forEach(function (m) {
+        if (m.tier === tier && m.format && out.indexOf(m.format) === -1) out.push(m.format);
+      });
+      return out;
+    }
+    function tierLabel(tier) {
+      var meta = TIER_META[tier];
+      if (!meta) return tier || '기타';
+      var nicks = tierFormats(tier).map(function (f) { return FORMAT_NICKS[f] || f; }).join(' · ');
+      return nicks ? meta.label.replace('%FMT%', nicks) : meta.label.replace(' · %FMT%', '');
+    }
     function tierBadge(tier) {
-      var meta = TIER_META[tier] || { label: tier || '기타', badge: 'ghost' };
-      return '<span class="badge ' + meta.badge + '">' + esc(meta.label) + '</span>';
+      var meta = TIER_META[tier] || { badge: 'ghost' };
+      return '<span class="badge ' + meta.badge + '">' + esc(tierLabel(tier)) + '</span>';
+    }
+    function uniqStrings(list) {
+      var seen = {};
+      var out = [];
+      list.forEach(function (v) {
+        var k = String(v);
+        if (k && !seen[k]) { seen[k] = true; out.push(v); }
+      });
+      return out;
+    }
+    function sourceLink(m) {
+      // second/third ship a source folder (<tier>/<id>/); system/first are single .BDM files (<tier>/<id>.<format>).
+      var tier = m.tier || 'third';
+      if (tier === 'second' || tier === 'third') {
+        return { href: REPO + '/tree/main/' + encodeURIComponent(tier) + '/' + encodeURIComponent(m.id), label: '소스 폴더 보기' };
+      }
+      var rel = '';
+      var match = /^https?:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/.exec(m.url || '');
+      if (match) rel = match[1];
+      if (!rel) rel = tier + '/' + m.id + '.' + (m.format || (tier === 'system' ? 'sys.BDM' : 'flutter.BDM'));
+      return { href: REPO + '/blob/main/' + rel.split('/').map(encodeURIComponent).join('/'), label: '소스 파일 보기' };
     }
 
     function renderStats(reg) {
       var mods = state.modules;
       function count(t) { return mods.filter(function (m) { return m.tier === t; }).length; }
+      function formatSuffix(t) {
+        var fmts = tierFormats(t).map(function (f) { return '.' + f; }).join(' · ');
+        return fmts ? ' · ' + fmts : '';
+      }
       var html = '';
       html += '<div class="stat"><div class="n">' + mods.length + '</div><div class="l">전체 모듈</div></div>';
-      html += '<div class="stat system"><div class="n">' + count('system') + '</div><div class="l">시스템 · .sys.BDM</div></div>';
-      html += '<div class="stat first"><div class="n">' + count('first') + '</div><div class="l">1st-Party · .flutter.BDM</div></div>';
-      html += '<div class="stat second"><div class="n">' + count('second') + '</div><div class="l">2nd-Party · .flutter.BDM</div></div>';
-      html += '<div class="stat third"><div class="n">' + count('third') + '</div><div class="l">3rd-Party · .web.BDM</div></div>';
+      html += '<div class="stat system"><div class="n">' + count('system') + '</div><div class="l">시스템' + esc(formatSuffix('system')) + '</div></div>';
+      html += '<div class="stat first"><div class="n">' + count('first') + '</div><div class="l">1st-Party' + esc(formatSuffix('first')) + '</div></div>';
+      html += '<div class="stat second"><div class="n">' + count('second') + '</div><div class="l">2nd-Party' + esc(formatSuffix('second')) + '</div></div>';
+      html += '<div class="stat third"><div class="n">' + count('third') + '</div><div class="l">3rd-Party' + esc(formatSuffix('third')) + '</div></div>';
       $('stats').innerHTML = html;
       var ua = $('updated-at');
       if (ua) ua.textContent = '업데이트 ' + fmtDate(reg.generatedAt) + ' · ' + mods.length + '개 모듈';
@@ -500,10 +543,12 @@ npx bodock-sdk pack ./my-class-timer</pre>
         if (m.category) tags.push(CATEGORY_LABELS[m.category] || m.category);
         modes.forEach(function (x) { tags.push(x); });
         if (Array.isArray(m.permissions) && m.permissions.length) tags.push('권한 ' + m.permissions.length + '개');
+        tags = uniqStrings(tags);
         var perms = (Array.isArray(m.permissions) ? m.permissions : []).slice(0, 6).map(function (p) { return '<span class="tag">' + esc(p) + '</span>'; }).join('');
         return '<article class="mod-card" tabindex="0" role="button" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 상세 보기">' +
           '<div class="card-top">' + tierBadge(m.tier) + '<span style="display:flex;gap:6px">' + (m.hasWidget ? '<span class="badge widget">위젯</span>' : '') + '<span class="badge ghost">v' + esc(m.version) + '</span></span></div>' +
           '<h3>' + esc(m.name || m.id) + '</h3>' +
+          (m.tagline ? '<p class="tagline">' + esc(m.tagline) + '</p>' : '') +
           '<div class="id">' + esc(m.id) + '</div>' +
           '<p class="desc">' + esc(m.description || '') + '</p>' +
           '<div class="tags">' + tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
@@ -541,8 +586,11 @@ npx bodock-sdk pack ./my-class-timer</pre>
         ['암호화', (m.encrypted ? '예' : '아니오') + (m.required ? ' · 필수 모듈' : '')],
         ['SHA-256', m.sha256 ? '<span class="mono">' + esc(m.sha256) + '</span>' : '—']
       ];
+      var src = sourceLink(m);
       $('modal').innerHTML =
-        '<div class="modal-head"><div><h2 id="modal-title">' + esc(m.name || m.id) + '</h2><div class="mono" style="color:var(--muted)">' + esc(m.id) + ' · v' + esc(m.version) + '</div></div><button type="button" class="modal-close" id="modal-close" aria-label="닫기">✕</button></div>' +
+        '<div class="modal-head"><div><h2 id="modal-title">' + esc(m.name || m.id) + '</h2>' +
+        (m.tagline ? '<p class="tagline" style="color:var(--accent);font-size:13px;font-weight:600;margin-top:2px">' + esc(m.tagline) + '</p>' : '') +
+        '<div class="mono" style="color:var(--muted)">' + esc(m.id) + ' · v' + esc(m.version) + '</div></div><button type="button" class="modal-close" id="modal-close" aria-label="닫기">✕</button></div>' +
         '<p style="margin-top:12px;color:#cbd5e1">' + esc(m.description || '') + '</p>' +
         '<dl class="kv">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
         (m.url ? '<pre style="white-space:pre-wrap;word-break:break-all">' + esc(m.url) + '</pre>' : '') +
@@ -550,7 +598,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
           (m.url ? '<a class="btn solid" href="' + esc(m.url) + '" target="_blank" rel="noopener">설치 파일(.BDM) 다운로드</a>' : '') +
           (m.url ? '<button type="button" class="btn" id="copy-url">다운로드 URL 복사</button>' : '') +
           '<button type="button" class="btn" id="copy-entry">레지스트리 항목(JSON) 복사</button>' +
-          '<a class="btn" href="' + REPO + '/tree/main/' + encodeURIComponent(m.tier || 'third') + '/' + encodeURIComponent(m.id) + '" target="_blank" rel="noopener">소스 폴더 보기</a>' +
+          '<a class="btn" href="' + esc(src.href) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
         '</div>' +
         '<p style="font-size:12px;color:var(--muted);margin-top:8px">설치: Bodock 앱 → <strong>Bodock 스토어</strong>에서 검색해 설치하거나, 위 <code>.BDM</code> 파일을 받아 수동 설치할 수 있습니다.</p>';
       $('backdrop').classList.add('open');
@@ -595,6 +643,15 @@ npx bodock-sdk pack ./my-class-timer</pre>
     });
     var cm = $('copy-manifest');
     if (cm) cm.addEventListener('click', function () { copyText($('manifest-example').textContent); });
+
+    function updateSearchPlaceholder() {
+      var input = $('search');
+      if (!input) return;
+      var narrow = window.matchMedia ? window.matchMedia('(max-width: 640px)').matches : window.innerWidth <= 640;
+      input.placeholder = narrow ? SEARCH_PLACEHOLDER_COMPACT : SEARCH_PLACEHOLDER_FULL;
+    }
+    updateSearchPlaceholder();
+    window.addEventListener('resize', updateSearchPlaceholder);
 
     fetch('./registry.json', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
