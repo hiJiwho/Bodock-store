@@ -1,13 +1,16 @@
 {
   "id": "timer-web",
   "name": "포모도로 웹 타이머",
-  "description": "Community Second-Party HTML timer running in sys-webview sandbox.",
   "version": "1.0.0",
-  "modes": [
-    "classroom",
-    "teacher"
-  ],
-  "permissions": [
-    "sdk.basic"
-  ]
+  "tier": "second",
+  "format": "web.BDM",
+  "category": "classroom",
+  "description": "Community Second-Party HTML timer running in sys-webview sandbox.",
+  "entry": "index.html",
+  "icon": "timer",
+  "accentColor": "#3B82F6",
+  "permissions": ["storage", "theme", "toast"],
+  "modes": ["classroom", "teacher"],
+  "developer": { "name": "Bo-dock Community", "github": "@hiJiwho" },
+  "presentation": "modal"
 }
