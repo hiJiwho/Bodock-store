@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "platform": "Bo-dock Store",
-  "generatedAt": "2026-12-27T18:06:27.991Z",
+  "generatedAt": "2026-12-28T03:34:23.716Z",
   "storeUrl": "https://hijiwho.github.io/Bodock-store/",
   "portalUrl": "https://bodock.web.app",
   "bootstrapModuleId": "store",
@@ -1095,13 +1095,24 @@
         "classroom",
         "teacher"
       ],
+      "category": "classroom",
+      "entry": "index.html",
+      "icon": "picture_as_pdf",
+      "accentColor": "#EF4444",
+      "developer": {
+        "name": "Bo-dock Community",
+        "github": "@hiJiwho"
+      },
+      "presentation": "modal",
       "permissions": [
-        "sdk.basic"
+        "storage",
+        "theme",
+        "toast"
       ],
       "hasWidget": false,
       "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/pdf-pen.web.BDM",
-      "sha256": "69f5a82bedf5374709091d1b9a6f283bcb256106a0bd8ffe50dd73f80383b0e7",
-      "sizeBytes": 1196
+      "sha256": "e5750703e65188746249b13a22ce76b289c5283393cc84df8986df20cd11451f",
+      "sizeBytes": 1039
     },
     {
       "id": "timer-web",
@@ -1116,13 +1127,24 @@
         "classroom",
         "teacher"
       ],
+      "category": "classroom",
+      "entry": "index.html",
+      "icon": "timer",
+      "accentColor": "#3B82F6",
+      "developer": {
+        "name": "Bo-dock Community",
+        "github": "@hiJiwho"
+      },
+      "presentation": "modal",
       "permissions": [
-        "sdk.basic"
+        "storage",
+        "theme",
+        "toast"
       ],
       "hasWidget": false,
       "url": "https://raw.githubusercontent.com/hiJiwho/Bodock-store/main/second/timer-web.web.BDM",
-      "sha256": "9aa71a17979078ef8ad4dc645d2be9af8df95b9db4688db6ca33a629ba2bfae1",
-      "sizeBytes": 1028
+      "sha256": "af071c8616927a3bbae59cf7e7664c4eb79c9917cd3c8b58028a94af7e47653b",
+      "sizeBytes": 862
     },
     {
       "id": "class-routine-timer",
