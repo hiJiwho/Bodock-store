@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bo-dock Store 4-Tier PR Validator (v4)
+ * Bo-dock Store 4-Tier PR Validator (v5)
  *
  * Auto-merge / review policy
  * 1. Author is the store owner (`hiJiwho`):
@@ -9,15 +9,18 @@
  *     (`storage`, `theme`, `toast`, or empty) -> auto-merge.
  * 3. External PR, any `third` tier module requesting API (`school`, `neis`, `timetable`, `kv`, ...)
  *     or privileged (`auth`, `fs`, `net`, `os.*`, ...) permissions -> `needs-review` (never auto-merge).
- * 4. External PR, any `second` tier (.flutter.BDM) module or any other non-third tier
+ * 4. External PR, any `second` tier (.flutter.BDM / .web.BDM) module or any other non-third tier
  *     -> `needs-review` (never auto-merge).
- * Structural/schema violations (broken manifest, invalid path, `required: true` from an external
- * contributor, system-tier widget, missing Tier-3 entry, ...) -> `reject`.
+ * Structural/schema/archive violations (broken manifest, invalid path, `required: true` from an external
+ * contributor, system-tier widget, missing Tier-3 entry, invalid/unsafe `.flutter.BDM` ZIP or `module.evc`,
+ * SHA-256 mismatch with `registry.json`, ...) -> `reject` (fail-closed).
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -28,6 +31,20 @@ const RESERVED_PREFIXES = ['sys-', 'mod-'];
 const SEMVER_REGEX = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))?(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const VALID_TIERS = new Set(['system', 'first', 'second', 'third']);
 const VALID_MODES = new Set(['classroom', 'teacher', 'student', 'class']);
+
+// Fail-closed limits for plain ZIP (.flutter.BDM) inspection
+export const MAX_ARCHIVE_BYTES = 32 * 1024 * 1024; // 32 MiB
+export const MAX_ZIP_ENTRIES = 512;
+export const MAX_ENTRY_UNCOMPRESSED_BYTES = 32 * 1024 * 1024; // 32 MiB
+export const MAX_TOTAL_UNCOMPRESSED_BYTES = 64 * 1024 * 1024; // 64 MiB
+
+const SIG_LFH = 0x04034b50; // PK\x03\x04
+const SIG_CDH = 0x02014b50; // PK\x01\x02
+const SIG_EOCD = 0x06054b50; // PK\x05\x06
+const SIG_ZIP64_LOCATOR = 0x07064b50; // PK\x06\x07
+
+const MAGIC_XVC = Buffer.from([0x58, 0x56, 0x43, 0x00]); // "XVC\0" (dart_eval-0.7)
+const MAGIC_BDEC = Buffer.from([0x42, 0x44, 0x45, 0x43]); // "BDEC"
 
 const FORBIDDEN_EXACT_PERMISSIONS = new Set([
   'auth',
@@ -43,6 +60,485 @@ const FORBIDDEN_EXACT_PERMISSIONS = new Set([
   'ipc'
 ]);
 const FORBIDDEN_PREFIXES = ['os.', 'sys.', 'sys-'];
+
+// Pure-JS CRC-32 (IEEE 802.3) for Node 20 compatibility (zero external deps)
+const CRC32_TABLE = new Uint32Array(256);
+for (let i = 0; i < 256; i++) {
+  let c = i;
+  for (let k = 0; k < 8; k++) {
+    c = (c & 1) !== 0 ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  CRC32_TABLE[i] = c >>> 0;
+}
+
+export function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c = CRC32_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function hasZip64ExtraField(buf, start, length) {
+  let pos = start;
+  const end = start + length;
+  if (end > buf.length) return true; // malformed extra -> fail-closed
+  while (pos + 4 <= end) {
+    const headerId = buf.readUInt16LE(pos);
+    const dataSize = buf.readUInt16LE(pos + 2);
+    if (headerId === 0x0001) return true;
+    pos += 4 + dataSize;
+    if (pos > end) return true; // truncated extra -> fail-closed
+  }
+  return pos !== end;
+}
+
+function validateZipEntryName(name) {
+  if (!name || name.length === 0) return 'Empty entry name.';
+  if (name.includes('\0') || /[\x00-\x1f\x7f]/.test(name)) {
+    return `Control character or NUL byte in ZIP entry name: \`${JSON.stringify(name)}\`.`;
+  }
+  if (name.includes('\\')) {
+    return `Backslash is not allowed in ZIP entry name: \`${name}\`.`;
+  }
+  if (name.startsWith('/') || /^[A-Za-z]:/.test(name)) {
+    return `Absolute path is not allowed in ZIP entry name: \`${name}\`.`;
+  }
+  const stripped = name.endsWith('/') ? name.slice(0, -1) : name;
+  const segments = stripped.split('/');
+  for (const seg of segments) {
+    if (seg === '' || seg === '.' || seg === '..') {
+      return `Invalid path traversal/segment in ZIP entry name: \`${name}\`.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Strict fail-closed plain ZIP parser using only Node.js built-ins (node:zlib).
+ * Rejects non-ZIP, ZIP64, encryption, data descriptors, unsupported compression,
+ * symlinks (S_IFLNK), duplicate entries, path traversal/absolute/backslash/NUL,
+ * LFH/CDH mismatches, CRC mismatches, and ZIP bombs.
+ */
+export function parsePlainZip(inputBuffer, options = {}) {
+  const maxArchiveBytes = options.maxArchiveBytes ?? MAX_ARCHIVE_BYTES;
+  const maxEntries = options.maxEntries ?? MAX_ZIP_ENTRIES;
+  const maxEntryUncompressedBytes = options.maxEntryUncompressedBytes ?? MAX_ENTRY_UNCOMPRESSED_BYTES;
+  const maxTotalUncompressedBytes = options.maxTotalUncompressedBytes ?? MAX_TOTAL_UNCOMPRESSED_BYTES;
+
+  const buf = Buffer.isBuffer(inputBuffer) ? inputBuffer : Buffer.from(inputBuffer);
+  if (buf.length < 22) {
+    return { ok: false, error: 'Archive is too small to be a valid ZIP file.' };
+  }
+  if (buf.length > maxArchiveBytes) {
+    return { ok: false, error: `Archive exceeds maximum size limit (${buf.length} > ${maxArchiveBytes} bytes).` };
+  }
+  if (buf.readUInt32LE(0) !== SIG_LFH) {
+    return { ok: false, error: 'Archive does not start with a plain ZIP local file header signature (PK\\x03\\x04).' };
+  }
+
+  // Locate EOCD scanning backwards
+  const minEocdOffset = Math.max(0, buf.length - 22 - 0xffff);
+  let eocdOffset = -1;
+  for (let pos = buf.length - 22; pos >= minEocdOffset; pos--) {
+    if (buf.readUInt32LE(pos) === SIG_EOCD) {
+      const commentLen = buf.readUInt16LE(pos + 20);
+      if (pos + 22 + commentLen === buf.length) {
+        eocdOffset = pos;
+        break;
+      }
+    }
+  }
+  if (eocdOffset === -1) {
+    return { ok: false, error: 'ZIP End of Central Directory (EOCD) record not found or trailing garbage present.' };
+  }
+
+  // Reject ZIP64 EOCD locator immediately preceding EOCD
+  if (eocdOffset >= 20 && buf.readUInt32LE(eocdOffset - 20) === SIG_ZIP64_LOCATOR) {
+    return { ok: false, error: 'ZIP64 archives are not allowed (ZIP64 EOCD locator detected).' };
+  }
+
+  const diskNum = buf.readUInt16LE(eocdOffset + 4);
+  const cdStartDisk = buf.readUInt16LE(eocdOffset + 6);
+  const diskEntries = buf.readUInt16LE(eocdOffset + 8);
+  const totalEntries = buf.readUInt16LE(eocdOffset + 10);
+  const cdSize = buf.readUInt32LE(eocdOffset + 12);
+  const cdOffset = buf.readUInt32LE(eocdOffset + 16);
+
+  if (
+    diskNum === 0xffff ||
+    cdStartDisk === 0xffff ||
+    diskEntries === 0xffff ||
+    totalEntries === 0xffff ||
+    cdSize === 0xffffffff ||
+    cdOffset === 0xffffffff
+  ) {
+    return { ok: false, error: 'ZIP64 sentinel values detected in EOCD.' };
+  }
+  if (diskNum !== 0 || cdStartDisk !== 0 || diskEntries !== totalEntries) {
+    return { ok: false, error: 'Multi-disk ZIP archives are not allowed.' };
+  }
+  if (totalEntries === 0) {
+    return { ok: false, error: 'ZIP archive contains zero entries.' };
+  }
+  if (totalEntries > maxEntries) {
+    return { ok: false, error: `ZIP archive exceeds maximum entry count (${totalEntries} > ${maxEntries}).` };
+  }
+  if (cdOffset + cdSize > eocdOffset) {
+    return { ok: false, error: 'ZIP Central Directory bounds exceed EOCD offset.' };
+  }
+
+  const entries = new Map();
+  const seenNormalized = new Set();
+  let cdCursor = cdOffset;
+  let declaredTotalUncompressed = 0;
+  let actualTotalUncompressed = 0;
+
+  for (let idx = 0; idx < totalEntries; idx++) {
+    if (cdCursor + 46 > cdOffset + cdSize) {
+      return { ok: false, error: `Truncated Central Directory header at entry #${idx}.` };
+    }
+    if (buf.readUInt32LE(cdCursor) !== SIG_CDH) {
+      return { ok: false, error: `Invalid Central Directory header signature at entry #${idx}.` };
+    }
+
+    const flags = buf.readUInt16LE(cdCursor + 8);
+    const method = buf.readUInt16LE(cdCursor + 10);
+    const cdCrc = buf.readUInt32LE(cdCursor + 16);
+    const compSize = buf.readUInt32LE(cdCursor + 20);
+    const uncompSize = buf.readUInt32LE(cdCursor + 24);
+    const nameLen = buf.readUInt16LE(cdCursor + 28);
+    const extraLen = buf.readUInt16LE(cdCursor + 30);
+    const commentLen = buf.readUInt16LE(cdCursor + 32);
+    const diskStart = buf.readUInt16LE(cdCursor + 34);
+    const externalAttr = buf.readUInt32LE(cdCursor + 38);
+    const lfhOffset = buf.readUInt32LE(cdCursor + 42);
+
+    const headerEnd = cdCursor + 46 + nameLen + extraLen + commentLen;
+    if (headerEnd > cdOffset + cdSize) {
+      return { ok: false, error: `Central Directory entry #${idx} extends beyond CD size.` };
+    }
+
+    if ((flags & 0x0001) !== 0 || (flags & 0x0040) !== 0) {
+      return { ok: false, error: `Encrypted ZIP entries are not allowed (entry #${idx}).` };
+    }
+    if ((flags & 0x0008) !== 0) {
+      return { ok: false, error: `ZIP data descriptor flag (bit 3) is not allowed (entry #${idx}).` };
+    }
+    if (method !== 0 && method !== 8) {
+      return { ok: false, error: `Unsupported ZIP compression method ${method} (only STORE=0 and DEFLATE=8 allowed).` };
+    }
+    if (
+      compSize === 0xffffffff ||
+      uncompSize === 0xffffffff ||
+      lfhOffset === 0xffffffff ||
+      diskStart === 0xffff
+    ) {
+      return { ok: false, error: `ZIP64 sentinel values detected in Central Directory entry #${idx}.` };
+    }
+
+    const nameStart = cdCursor + 46;
+    const extraStart = nameStart + nameLen;
+    if (hasZip64ExtraField(buf, extraStart, extraLen)) {
+      return { ok: false, error: `ZIP64 or malformed extra field detected in Central Directory entry #${idx}.` };
+    }
+
+    const unixType = (externalAttr >>> 16) & 0o170000;
+    if (unixType === 0o120000) {
+      return { ok: false, error: `Symbolic link (S_IFLNK) entry is not allowed in ZIP (entry #${idx}).` };
+    }
+
+    const entryName = buf.subarray(nameStart, nameStart + nameLen).toString('utf8');
+    const nameErr = validateZipEntryName(entryName);
+    if (nameErr) {
+      return { ok: false, error: nameErr };
+    }
+
+    const normalizedName = entryName.endsWith('/') ? entryName.slice(0, -1) : entryName;
+    if (entries.has(entryName) || seenNormalized.has(normalizedName)) {
+      return { ok: false, error: `Duplicate ZIP entry detected: \`${entryName}\`.` };
+    }
+    seenNormalized.add(normalizedName);
+
+    if (uncompSize > maxEntryUncompressedBytes) {
+      return {
+        ok: false,
+        error: `ZIP entry \`${entryName}\` exceeds uncompressed size limit (${uncompSize} > ${maxEntryUncompressedBytes} bytes).`
+      };
+    }
+    declaredTotalUncompressed += uncompSize;
+    if (declaredTotalUncompressed > maxTotalUncompressedBytes) {
+      return {
+        ok: false,
+        error: `ZIP total uncompressed size exceeds limit (${declaredTotalUncompressed} > ${maxTotalUncompressedBytes} bytes).`
+      };
+    }
+
+    // Validate matching Local File Header
+    if (lfhOffset + 30 > cdOffset) {
+      return { ok: false, error: `Local File Header offset out of bounds for \`${entryName}\`.` };
+    }
+    if (buf.readUInt32LE(lfhOffset) !== SIG_LFH) {
+      return { ok: false, error: `Invalid Local File Header signature for \`${entryName}\`.` };
+    }
+
+    const lfhFlags = buf.readUInt16LE(lfhOffset + 6);
+    const lfhMethod = buf.readUInt16LE(lfhOffset + 8);
+    const lfhCrc = buf.readUInt32LE(lfhOffset + 14);
+    const lfhCompSize = buf.readUInt32LE(lfhOffset + 18);
+    const lfhUncompSize = buf.readUInt32LE(lfhOffset + 22);
+    const lfhNameLen = buf.readUInt16LE(lfhOffset + 26);
+    const lfhExtraLen = buf.readUInt16LE(lfhOffset + 28);
+
+    if ((lfhFlags & 0x0001) !== 0 || (lfhFlags & 0x0040) !== 0) {
+      return { ok: false, error: `Encrypted Local File Header is not allowed for \`${entryName}\`.` };
+    }
+    if ((lfhFlags & 0x0008) !== 0) {
+      return { ok: false, error: `Local File Header data descriptor flag (bit 3) is not allowed for \`${entryName}\`.` };
+    }
+    if (lfhCompSize === 0xffffffff || lfhUncompSize === 0xffffffff) {
+      return { ok: false, error: `ZIP64 sentinel values in Local File Header for \`${entryName}\`.` };
+    }
+
+    const lfhNameStart = lfhOffset + 30;
+    const lfhExtraStart = lfhNameStart + lfhNameLen;
+    const dataStart = lfhExtraStart + lfhExtraLen;
+    const dataEnd = dataStart + compSize;
+
+    if (dataStart > cdOffset || dataEnd > cdOffset) {
+      return { ok: false, error: `Compressed data range out of bounds for \`${entryName}\`.` };
+    }
+    if (hasZip64ExtraField(buf, lfhExtraStart, lfhExtraLen)) {
+      return { ok: false, error: `ZIP64 or malformed extra field in Local File Header for \`${entryName}\`.` };
+    }
+
+    const lfhName = buf.subarray(lfhNameStart, lfhNameStart + lfhNameLen).toString('utf8');
+    if (
+      lfhName !== entryName ||
+      lfhMethod !== method ||
+      lfhCrc !== cdCrc ||
+      lfhCompSize !== compSize ||
+      lfhUncompSize !== uncompSize
+    ) {
+      return { ok: false, error: `Local File Header does not match Central Directory for \`${entryName}\`.` };
+    }
+
+    // Extract entry payload
+    const compSlice = buf.subarray(dataStart, dataEnd);
+    let rawData;
+    if (method === 0) {
+      if (compSize !== uncompSize) {
+        return { ok: false, error: `STORED entry \`${entryName}\` has mismatched compressed/uncompressed sizes.` };
+      }
+      rawData = Buffer.from(compSlice);
+    } else {
+      const remainingBudget = Math.min(maxEntryUncompressedBytes, maxTotalUncompressedBytes - actualTotalUncompressed);
+      try {
+        rawData = zlib.inflateRawSync(compSlice, { maxOutputLength: remainingBudget });
+      } catch (err) {
+        return { ok: false, error: `Failed to inflate ZIP entry \`${entryName}\` (corrupt stream or ZIP bomb): ${err.message}` };
+      }
+    }
+
+    if (rawData.length !== uncompSize) {
+      return {
+        ok: false,
+        error: `ZIP entry \`${entryName}\` inflated size (${rawData.length}) does not match header (${uncompSize}).`
+      };
+    }
+    if (crc32(rawData) !== cdCrc) {
+      return { ok: false, error: `CRC-32 mismatch for ZIP entry \`${entryName}\`.` };
+    }
+
+    actualTotalUncompressed += rawData.length;
+    if (actualTotalUncompressed > maxTotalUncompressedBytes) {
+      return {
+        ok: false,
+        error: `ZIP actual total uncompressed size exceeds limit (${actualTotalUncompressed} > ${maxTotalUncompressedBytes} bytes).`
+      };
+    }
+
+    if (!entryName.endsWith('/')) {
+      entries.set(entryName, rawData);
+    }
+
+    cdCursor = headerEnd;
+  }
+
+  if (cdCursor !== cdOffset + cdSize) {
+    return { ok: false, error: 'ZIP Central Directory contains trailing unparsed bytes.' };
+  }
+
+  return {
+    ok: true,
+    entries,
+    entryNames: [...entries.keys()],
+    totalUncompressedBytes: actualTotalUncompressed
+  };
+}
+
+function validateRegistrySha256({ repoRoot, normalizedFiles, modId, archiveSha256, label, errors }) {
+  const registryPaths = [];
+  if (normalizedFiles.includes('registry.json')) {
+    registryPaths.push('registry.json');
+  }
+  if (normalizedFiles.includes('docs/registry.json')) {
+    registryPaths.push('docs/registry.json');
+  }
+  if (registryPaths.length === 0) return;
+
+  for (const relPath of registryPaths) {
+    const fullPath = path.join(repoRoot, relPath);
+    if (!fs.existsSync(fullPath)) continue;
+    let reg;
+    try {
+      reg = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+    } catch (err) {
+      errors.push(`${label}: Invalid JSON in \`${relPath}\`: ${err.message}`);
+      continue;
+    }
+    const list = Array.isArray(reg?.modules) ? reg.modules : [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      if (item.id !== modId) continue;
+      if (item.tier && item.tier !== 'second') continue;
+      if (typeof item.sha256 === 'string' && item.sha256.trim().length > 0) {
+        const declared = item.sha256.trim().toLowerCase();
+        if (declared !== archiveSha256) {
+          errors.push(
+            `${label}: \`${relPath}\` sha256 mismatch for \`${modId}\` (declared: \`${declared}\`, computed: \`${archiveSha256}\`).`
+          );
+        }
+      }
+    }
+  }
+}
+
+function validateFlutterBdmArchive({ modId, folderManifest, repoRoot, normalizedFiles, label, errors }) {
+  const relArchive = `second/${modId}.flutter.BDM`;
+  const archivePath = path.join(repoRoot, 'second', `${modId}.flutter.BDM`);
+
+  if (!fs.existsSync(archivePath)) {
+    errors.push(`${label}: Missing required archive \`${relArchive}\` for \`format: "flutter.BDM"\`.`);
+    return { archiveSha256: null, archiveSizeBytes: null };
+  }
+
+  let stat;
+  try {
+    stat = fs.lstatSync(archivePath);
+  } catch (err) {
+    errors.push(`${label}: Cannot inspect \`${relArchive}\`: ${err.message}`);
+    return { archiveSha256: null, archiveSizeBytes: null };
+  }
+
+  if (stat.isSymbolicLink()) {
+    errors.push(`${label}: Archive \`${relArchive}\` must not be a symbolic link.`);
+    return { archiveSha256: null, archiveSizeBytes: null };
+  }
+  if (!stat.isFile()) {
+    errors.push(`${label}: Archive \`${relArchive}\` must be a regular file.`);
+    return { archiveSha256: null, archiveSizeBytes: null };
+  }
+  if (stat.size > MAX_ARCHIVE_BYTES) {
+    errors.push(`${label}: Archive \`${relArchive}\` exceeds maximum size limit (${stat.size} > ${MAX_ARCHIVE_BYTES} bytes).`);
+    return { archiveSha256: null, archiveSizeBytes: stat.size };
+  }
+
+  const archiveBuf = fs.readFileSync(archivePath);
+  const archiveSha256 = crypto.createHash('sha256').update(archiveBuf).digest('hex');
+  const archiveSizeBytes = archiveBuf.length;
+
+  // Cross-check registry.json sha256 if PR modified registry.json
+  validateRegistrySha256({ repoRoot, normalizedFiles, modId, archiveSha256, label, errors });
+
+  const zip = parsePlainZip(archiveBuf);
+  if (!zip.ok) {
+    errors.push(`${label}: Invalid \`${relArchive}\` archive: ${zip.error}`);
+    return { archiveSha256, archiveSizeBytes };
+  }
+
+  const { entries } = zip;
+
+  // 1. Archive root manifest.json
+  const manifestBuf = entries.get('manifest.json');
+  if (!manifestBuf) {
+    errors.push(`${label}: \`${relArchive}\` is missing required root \`manifest.json\`.`);
+  } else {
+    let archManifest;
+    try {
+      archManifest = JSON.parse(manifestBuf.toString('utf8'));
+    } catch (err) {
+      errors.push(`${label}: Invalid JSON in \`${relArchive}\` root \`manifest.json\`: ${err.message}`);
+    }
+
+    if (archManifest !== undefined) {
+      if (!archManifest || typeof archManifest !== 'object' || Array.isArray(archManifest)) {
+        errors.push(`${label}: \`${relArchive}\` root \`manifest.json\` must be a JSON object.`);
+      } else {
+        if (archManifest.tier !== 'second') {
+          errors.push(`${label}: \`${relArchive}\` manifest \`tier\` must be "second" (got: \`${archManifest.tier}\`).`);
+        }
+        if (archManifest.format !== 'flutter.BDM') {
+          errors.push(`${label}: \`${relArchive}\` manifest \`format\` must be "flutter.BDM" (got: \`${archManifest.format}\`).`);
+        }
+        if (archManifest.entry !== 'module.evc') {
+          errors.push(`${label}: \`${relArchive}\` manifest \`entry\` must be "module.evc" (got: \`${archManifest.entry}\`).`);
+        }
+        if (archManifest.id !== modId) {
+          errors.push(`${label}: \`${relArchive}\` archive filename base (\`${modId}\`) must match archive \`manifest.id\` (\`${archManifest.id}\`).`);
+        }
+        if (archManifest.id !== folderManifest.id) {
+          errors.push(`${label}: \`${relArchive}\` \`manifest.id\` (\`${archManifest.id}\`) does not match folder \`manifest.id\` (\`${folderManifest.id}\`).`);
+        }
+        if (archManifest.version !== folderManifest.version) {
+          errors.push(`${label}: \`${relArchive}\` \`manifest.version\` (\`${archManifest.version}\`) does not match folder \`manifest.version\` (\`${folderManifest.version}\`).`);
+        }
+      }
+    }
+  }
+
+  // Folder manifest format must also match flutter.BDM when a .flutter.BDM archive is submitted
+  if (folderManifest.format !== 'flutter.BDM') {
+    errors.push(`${label}: Folder \`manifest.json\` \`format\` must be "flutter.BDM" when submitting \`${relArchive}\` (got: \`${folderManifest.format}\`).`);
+  }
+
+  // 2. Archive root module.evc + magic bytes (XVC\0 or BDEC)
+  const evcBuf = entries.get('module.evc');
+  if (!evcBuf) {
+    errors.push(`${label}: \`${relArchive}\` is missing required root \`module.evc\`.`);
+  } else if (evcBuf.length < 4) {
+    errors.push(`${label}: \`${relArchive}\` \`module.evc\` is empty or truncated (< 4 bytes, got ${evcBuf.length} bytes).`);
+  } else {
+    const magic = evcBuf.subarray(0, 4);
+    const isXvc = magic.equals(MAGIC_XVC);
+    const isBdec = magic.equals(MAGIC_BDEC);
+    if (!isXvc && !isBdec) {
+      errors.push(
+        `${label}: \`${relArchive}\` \`module.evc\` has invalid magic header (expected \`XVC\\0\` or \`BDEC\`, got \`${magic.toString('hex')}\`).`
+      );
+    }
+  }
+
+  // 3. Required root entries lib/main.dart and ui_ir.json
+  if (!entries.has('lib/main.dart')) {
+    errors.push(`${label}: \`${relArchive}\` is missing required \`lib/main.dart\`.`);
+  }
+  const uiIrBuf = entries.get('ui_ir.json');
+  if (!uiIrBuf) {
+    errors.push(`${label}: \`${relArchive}\` is missing required root \`ui_ir.json\`.`);
+  } else {
+    try {
+      const parsedIr = JSON.parse(uiIrBuf.toString('utf8'));
+      if (!parsedIr || typeof parsedIr !== 'object' || Array.isArray(parsedIr)) {
+        errors.push(`${label}: \`${relArchive}\` \`ui_ir.json\` must be a JSON object.`);
+      }
+    } catch (err) {
+      errors.push(`${label}: \`${relArchive}\` \`ui_ir.json\` is not valid JSON: ${err.message}`);
+    }
+  }
+
+  return { archiveSha256, archiveSizeBytes };
+}
 
 export function isForbiddenPermission(perm) {
   const p = String(perm || '').trim().toLowerCase();
@@ -137,7 +633,7 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
   const maintainer = Boolean(isMaintainer) || normalizedAuthor.toLowerCase() === MAINTAINER_LOGIN;
   const errors = [];
   const reviewReasons = [];
-  const touchedModules = new Map(); // key: `${tier}/${modId}` -> { tierDir, modId }
+  const touchedModules = new Map(); // key: `${tier}/${modId}` -> { tierDir, modId, hasFlutterArchiveInFiles }
   const normalizedFiles = changedFiles
     .map((f) => String(f || '').replace(/\\/g, '/').replace(/^\.\//, '').trim())
     .filter(Boolean);
@@ -153,7 +649,10 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
 
     if (top === 'system' || top === 'first') {
       if (parts.length >= 3) {
-        touchedModules.set(`${top}/${parts[1]}`, { tierDir: top, modId: parts[1] });
+        const key = `${top}/${parts[1]}`;
+        if (!touchedModules.has(key)) {
+          touchedModules.set(key, { tierDir: top, modId: parts[1], hasFlutterArchiveInFiles: false });
+        }
       } else if (!maintainer) {
         errors.push(`Invalid file path under \`${top}/\`: \`${filename}\`. Expected \`${top}/<module-id>/...\`.`);
       }
@@ -162,11 +661,21 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
 
     if (top === 'second' || top === 'third') {
       if (parts.length >= 3) {
-        touchedModules.set(`${top}/${parts[1]}`, { tierDir: top, modId: parts[1] });
+        const key = `${top}/${parts[1]}`;
+        if (!touchedModules.has(key)) {
+          touchedModules.set(key, { tierDir: top, modId: parts[1], hasFlutterArchiveInFiles: false });
+        }
       } else if (parts.length === 2 && (parts[1].endsWith('.web.BDM') || parts[1].endsWith('.flutter.BDM'))) {
         // Standalone packed archive alongside folder is allowed if its folder is also present
+        const isFlutterBdm = parts[1].endsWith('.flutter.BDM');
         const baseId = parts[1].replace(/\.(web|flutter)\.BDM$/, '');
-        touchedModules.set(`${top}/${baseId}`, { tierDir: top, modId: baseId });
+        const key = `${top}/${baseId}`;
+        const existing = touchedModules.get(key);
+        touchedModules.set(key, {
+          tierDir: top,
+          modId: baseId,
+          hasFlutterArchiveInFiles: Boolean(existing?.hasFlutterArchiveInFiles) || (top === 'second' && isFlutterBdm)
+        });
       } else if (!maintainer) {
         errors.push(`Invalid file path under \`${top}/\`: \`${filename}\`. Expected \`${top}/<module-id>/...\`.`);
       }
@@ -184,7 +693,7 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
 
   const inspectedModules = [];
 
-  for (const { tierDir, modId } of touchedModules.values()) {
+  for (const { tierDir, modId, hasFlutterArchiveInFiles } of touchedModules.values()) {
     const modDir = path.join(repoRoot, tierDir, modId);
     const manifestPath = path.join(modDir, 'manifest.json');
     const label = `\`${tierDir}/${modId}\``;
@@ -261,12 +770,25 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
       errors.push(`${label}: \`permissions\` must be an array of strings.`);
     }
 
+    let archiveMeta = null;
+
     if (tier === 'second' || tier === 'third') {
       for (const perm of perms) {
         if (typeof perm !== 'string') {
           errors.push(`${label}: Every permission must be a string.`);
           break;
         }
+      }
+
+      if (tier === 'second' && (hasFlutterArchiveInFiles || manifest.format === 'flutter.BDM')) {
+        archiveMeta = validateFlutterBdmArchive({
+          modId,
+          folderManifest: manifest,
+          repoRoot,
+          normalizedFiles,
+          label,
+          errors
+        });
       }
 
       if (tier === 'third') {
@@ -313,13 +835,21 @@ export function validatePr({ changedFiles = [], repoRoot = process.cwd(), isMain
       }
     }
 
-    inspectedModules.push({
+    const moduleRecord = {
       id: manifest.id,
       tier,
       version: manifest.version,
       permissions: perms,
       hasWidget: tier !== 'system' && Boolean((manifest.widget && manifest.widget.enabled === true) || (Array.isArray(manifest.widgets) && manifest.widgets.length > 0))
-    });
+    };
+    if (archiveMeta && archiveMeta.archiveSha256 !== null) {
+      moduleRecord.archiveSha256 = archiveMeta.archiveSha256;
+      moduleRecord.archiveSizeBytes = archiveMeta.archiveSizeBytes;
+    } else if (archiveMeta && archiveMeta.archiveSizeBytes !== null) {
+      moduleRecord.archiveSizeBytes = archiveMeta.archiveSizeBytes;
+    }
+
+    inspectedModules.push(moduleRecord);
   }
 
   const authorInfo = {
