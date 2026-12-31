@@ -17,7 +17,7 @@
     html { scroll-behavior: smooth; }
     body { font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
     a { color: var(--accent); }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 90px; }
 
@@ -83,7 +83,7 @@
     .btn { border: 1px solid var(--border2); background: #030712; color: var(--text); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
     .btn:hover { border-color: var(--accent); color: var(--accent); }
     .btn.solid { background: #2563eb; border-color: #2563eb; color: #fff; }
-    .btn.solid:hover { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .btn.solid:hover { background: #1d4ed8; color: #fff; }
     .btn.grow { flex: 1; }
     .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 10px; border: 1px dashed var(--border2); border-radius: 16px; }
 
@@ -615,7 +615,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
         if (Array.isArray(m.permissions) && m.permissions.length) tags.push('권한 ' + m.permissions.length + '개');
         tags = uniqStrings(tags);
         var perms = (Array.isArray(m.permissions) ? m.permissions : []).slice(0, 6).map(function (p) { return '<span class="tag">' + esc(p) + '</span>'; }).join('');
-        return '<article class="mod-card" tabindex="0" role="button" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 상세 보기">' +
+        return '<article class="mod-card" data-id="' + esc(m.id) + '">' +
           '<div class="card-top"><span class="card-badges">' + tierBadge(m.tier) + stubBadge(m) + '</span><span style="display:flex;gap:6px;flex:none">' + (m.hasWidget ? '<span class="badge widget">위젯</span>' : '') + '<span class="badge ghost">v' + esc(m.version) + '</span></span></div>' +
           '<h3>' + esc(m.name || m.id) + '</h3>' +
           (m.tagline ? '<p class="tagline">' + esc(m.tagline) + '</p>' : '') +
@@ -631,6 +631,7 @@ npx bodock-sdk pack ./my-class-timer</pre>
       }).join('');
     }
 
+    var lastFocus = null;
     function openDetail(id) {
       var m = null;
       for (var i = 0; i < state.modules.length; i++) { if (state.modules[i].id === id) { m = state.modules[i]; break; } }
@@ -681,8 +682,11 @@ npx bodock-sdk pack ./my-class-timer</pre>
           '<a class="btn" href="' + esc(src.href) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
         '</div>' +
         '<p style="font-size:12px;color:var(--muted);margin-top:8px">설치: Bodock 앱 → <strong>Bodock 스토어</strong>에서 검색해 설치하거나, 위 <code>.BDM</code> 파일을 받아 수동 설치할 수 있습니다.</p>';
+      lastFocus = document.activeElement;
       $('backdrop').classList.add('open');
       document.body.style.overflow = 'hidden';
+      var mainEl = document.querySelector('.wrap');
+      if (mainEl) mainEl.setAttribute('inert', '');
       var close = $('modal-close');
       if (close) close.focus();
       if (close) close.addEventListener('click', closeDetail);
@@ -694,6 +698,11 @@ npx bodock-sdk pack ./my-class-timer</pre>
     function closeDetail() {
       $('backdrop').classList.remove('open');
       document.body.style.overflow = '';
+      var mainEl = document.querySelector('.wrap');
+      if (mainEl) mainEl.removeAttribute('inert');
+      var target = lastFocus;
+      lastFocus = null;
+      if (target && target.focus) target.focus();
     }
 
     // Event delegation
@@ -706,12 +715,26 @@ npx bodock-sdk pack ./my-class-timer</pre>
       if (card) openDetail(card.getAttribute('data-id'));
     });
     $('grid').addEventListener('keydown', function (ev) {
+      // 카드 안의 링크·버튼이 누른 키(Enter/Space)를 가로채지 않는다 — 카드 자체는 더 이상 포커스 대상이 아니다.
+      if (ev.target.closest && ev.target.closest('a, button, [data-detail], [data-stop]')) return;
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       var card = ev.target.closest ? ev.target.closest('.mod-card') : null;
       if (card) { ev.preventDefault(); openDetail(card.getAttribute('data-id')); }
     });
     $('backdrop').addEventListener('click', function (ev) { if (ev.target === $('backdrop')) closeDetail(); });
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('backdrop').classList.contains('open')) closeDetail(); });
+    document.addEventListener('keydown', function (ev) {
+      if (!$('backdrop').classList.contains('open')) return;
+      if (ev.key === 'Escape') { closeDetail(); return; }
+      if (ev.key !== 'Tab') return;
+      var focusables = Array.prototype.filter.call(
+        $('modal').querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+        function (el) { return !el.disabled && el.offsetParent !== null; }
+      );
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !$('backdrop').contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && (document.activeElement === last || !$('backdrop').contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+    });
 
     $('search').addEventListener('input', function (ev) {
       state.query = String(ev.target.value || '').trim();
